@@ -1,0 +1,338 @@
+QUIETMAP - FULL PROJECT BRIEF
+=============================
+
+Written to be pasted into another AI assistant (for example ChatGPT) so it can suggest ideas to add.
+Everything below is accurate to the project as of 2026-11-29. Where something is a guess or an opinion, it says so.
+
+
+HOW TO USE THIS FILE
+--------------------
+1. Paste the whole file into the assistant.
+2. Then paste the prompt in the next section, or write your own.
+3. Ask follow-ups: "go deeper on idea 3", "how would I build this in a weekend?", "what would a judge think?"
+
+
+SUGGESTED PROMPT (copy and paste after the brief)
+-------------------------------------------------
+You are a sharp product designer and mobile/web engineer. Read the project brief above.
+Give me 20 ideas to add to QuietMap, grouped like this:
+  A. Quick wins (a day or less each)
+  B. Medium (about a week)
+  C. Ambitious (needs new data, a backend, or partners)
+For each idea give: what it is in one sentence, who it helps and why, what data or code it needs, the biggest
+risk, and how I would show it in a 2-minute demo.
+Then: pick the 3 best ideas for a hackathon pitch and explain why. Be honest about anything that depends on data
+I do not have. Do not suggest things already listed under "Left out on purpose" unless you can argue they are worth
+reversing. Keep the calm, honest, comfort-first spirit of the brand.
+
+
+1. THE PROJECT IN ONE PARAGRAPH
+-------------------------------
+QuietMap is a walking-navigation web app that recommends the route that FEELS right, not only the one that is
+fastest. You choose a mood (Peaceful, Solitude, Scenic or Efficient), pick two places, and the app compares real
+routes through the streets of Al Malaz, Riyadh. It scores each route on noise, crowds, travel time and greenery,
+recommends the best match for your mood, and tells you why. It then simulates the walk with turn-by-turn
+instructions and ends with a five-leaf "how calm did it feel?" rating.
+Tagline: "Find your own pace."
+Positioning line: "Navigation that values how a journey feels, not only how fast it is."
+Status: a three-day UI/UX hackathon MVP / demonstration. Street data is real (OpenStreetMap). The noise, crowd
+and greenery levels are SIMULATED, and the navigation is a simulated walk. It is not real GPS and not a source of
+real-world environmental data. The app says this wherever scores appear.
+
+
+2. THE PROBLEM
+--------------
+- Most map apps lead with one question: "what is the fastest way?"
+- For walking, the fastest route usually follows the biggest road: loud traffic, busy crossings, little calm.
+- A calmer route may be only a few minutes longer, but nothing on screen tells you it exists. You either know
+  the neighbourhood already, or you guess.
+- This matters to anyone who finds noise and crowds tiring, and to anyone who just wants a gentler walk to an
+  appointment, a park or the metro.
+- Proof from the demo: Al Malaz Metro Station to Malaz Zoo. The fastest walk takes 38 minutes and 83% of it
+  follows main roads.
+
+
+3. THE SOLUTION
+---------------
+QuietMap asks a different question first: "how do you want this journey to feel?"
+- Four moods, each a different weighting of noise, crowds, time and greenery.
+- Several routes side by side: Fastest, Peaceful, a Balanced in-between, and sometimes one "Tuned for you".
+- A plain-language reason for every recommendation ("Why this one").
+- One tap to change mood; routes and recommendation update immediately.
+- Safety first: a route that is unsafe or not legally accessible is never recommended, however quiet.
+- Honest: simulated scores are labelled as simulated.
+Same trip with the Peaceful mood: 4 minutes longer (42 min instead of 38), and the share of the walk on main
+roads falls from 83% to 37%.
+
+
+4. BRAND AND IDENTITY
+---------------------
+Idea:        Find your own pace.
+Purpose:     Make comfort a normal thing to ask a map for, so a good route is one that suits the person
+             walking it.
+Principles:
+  - Comfort comes first (Peaceful is the default mood; noise and crowds carry 70% of its weight). Speed still
+    counts: the Efficient mood puts 70% on time.
+  - You decide. A mood is a journey preference, not a diagnosis or psychological assessment.
+  - Safe before quiet. Safety and legal access are checked before any score.
+  - Honest. Simulated scores are labelled; limits are listed in the README.
+  - Calm to use. Nothing in the wording rushes you. Large buttons (44px or more), visible focus rings, motion
+    respects the reduced-motion setting.
+Logo:        a pin that holds a leaf (a destination, and the calm of getting there), white/ivory leaf on a sage
+             pin on a deep forest rounded tile.
+Name:        "Quiet" in Deep Forest + "Map" in a lighter sage, set in Lora.
+Colours:     Deep Forest #243D31, Soft Sage #87A98C, Forest Mist #DDE5D8, Warm Ivory #F5F3E9, Earth Sand
+             #CBAD85, Quiet Blue #8293AD (darker tints used for text and thin lines: sage-ink #4A7656,
+             sand-ink #8A6A3C, quiet-ink #52668A, muted #5A6B5F).
+Type:        Lora (headings, names, big moments) + Inter (interface), both self-hosted.
+Voice:       short, warm, plain; no exclamation marks; no pressure. Real lines from the app:
+             "Find your own pace."  "Comfort comes first."  "You've arrived. Take your time."
+             "How calm did this journey feel?"  "Tap a leaf to rate."
+Rating:      five leaves, not five stars.
+Illustration style: soft green hills, pines, a dotted walking path, a pin, a pale sun.
+Route colours: Fastest = quiet blue #52668A, Balanced = sand-ink #8A6A3C, Peaceful = forest green #2E5E43,
+             Tuned for you = muted plum #6C5A86.
+
+
+5. WHO IT IS FOR
+----------------
+- People who find noise and crowds tiring and would take a calmer way if they knew it was there.
+- People walking to appointments where arriving calm helps (the demo hospital's blurb says "Appointments are easier
+  after a calm walk").
+- Casual walkers who want parks and greenery.
+- Hurried users too: the Efficient mood exists so the app is not "slow by default".
+(No user research or user testing has been done yet. This list is the intended audience, not a measured one.)
+
+
+6. WHAT THE APP DOES TODAY (screen by screen)
+---------------------------------------------
+Flow: Welcome -> Introduction -> Mood -> Explore map -> Route comparison -> Navigation -> Arrival.
+Every screen has a working Back button. No login, no backend, no accounts.
+
+1. Welcome        Logo, "Find your own pace.", hillside illustration, "Get started".
+2. Introduction   "Comfort comes first." with an illustration of a fast straight route vs a calmer winding one.
+                  A note that it is a hackathon demo set in Al Malaz with simulated scores.
+3. Mood           Four mood cards (Peaceful, Solitude, Scenic, Efficient) with the weights each applies.
+4. Explore map    Interactive map (Leaflet + OpenStreetMap tiles) with five demo places. Choose From and To by
+                  list or by tapping a marker. The mood can be changed from a chip at the top. If tiles cannot
+                  load, a schematic fallback map appears (also previewable with ?tiles=off).
+5. Routes         Up to four routes drawn on the map and listed as cards: duration, distance, match score ring,
+                  bars for noise comfort / crowd comfort / nature, a plain explanation, and on the recommended
+                  route a "Why this one" line. Switching mood re-scores and can move the recommendation. Tap a
+                  card or a line on the map to select. If the map data has no quieter option, the screen says so.
+6. Navigation     A simulated walker follows the route (about 40 seconds, sped up). Next-turn card ("Turn right in
+                  370 m, then turn left"), progress bar, distance and time left, arrive-by time, pause/resume,
+                  end journey, "Skip to arrival". Turn instructions are generated from the real street shapes.
+7. Arrival        "You've arrived. Take your time." Duration, distance, mood match, five-leaf calm rating
+                  (not stored anywhere), "Return to map" (the place you reached becomes the next start).
+
+Demo places (all real OpenStreetMap landmarks inside Al Malaz, Riyadh):
+  Al Malaz Metro Station (transit hub), King Abdullah Park (shaded walking paths), Malaz Zoo (busier at weekends),
+  Kuwait Roundabout Garden (small garden, western edge), Alam El Teb Hospital.
+
+
+7. THE MOODS AND HOW ROUTES ARE SCORED
+--------------------------------------
+Each route has four comfort scores, 0-100, higher is better: noise comfort, crowd comfort, travel efficiency,
+greenery. A mood is four weights that sum to 100%:
+
+  Mood        Noise  Crowd  Efficiency  Greenery
+  Peaceful     40%    30%      20%        10%
+  Solitude     25%    45%      25%         5%
+  Scenic       20%    10%      10%        60%
+  Efficient    10%    10%      70%        10%
+
+Mood score = sum(attribute x weight), rounded. The highest score is recommended (ties go to the more efficient,
+then shorter route). Deterministic: no AI service and no randomness at run time.
+Hard constraints come first: each route carries "safe" and "legalAccess" flags and any route failing either is
+removed before scoring. (All demo routes currently pass; the mechanism exists for real data later.)
+Efficiency attribute: 98 for the fastest walk, minus 11 points for every 10% of extra distance (clamped 12-96).
+
+
+8. HOW ROUTES ARE FOUND (the routing engine)
+--------------------------------------------
+The streets of Al Malaz are modelled as a graph: 2,475 junctions and 3,564 street segments (about 275 km of
+walkable way) from OpenStreetMap. Each segment has simulated noise, crowd and greenery levels.
+
+Cost of walking one segment:
+  cost = (minutes / 12) x ( w_speed + w_noise x noise + w_crowd x crowd + w_green x (1 - green) )
+Every term is "intensity x time" (exposure), so a route's cost is the sum of its segments and is never negative.
+That makes Dijkstra and A* EXACT: they return the cheapest route for any weight set, so a mood is just a weight set.
+A* adds a straight-line estimate to the goal (scaled by the cheapest cost per metre in the graph, so it never
+overestimates), so it gives the same answer while examining fewer junctions.
+Runs in the browser in milliseconds: all 80 combinations (20 ordered place pairs x 4 moods) compute in about
+0.4 seconds in total; the slowest single request is about 50 ms.
+
+Route set for a pair of places:
+  Fastest       A* on time only (weights: speed 1.0).
+  Peaceful      A* with quiet-and-green weights (noise 40, crowd 20, speed 10, greenery 30), at most 1.6x the
+                fastest walk.
+  Balanced      An in-between: sweep weights from Fastest toward Peaceful and keep the first route that uses
+                different streets from both (at most 1.35x). Shown only if the network offers one.
+  Tuned for you A* with the chosen mood's weights at three speed settings, scored with the app's own mood score
+                (at most 1.8x). Shown only if it uses different streets from the others AND beats all of them.
+Detour limits are enforced by raising the speed weight until the route fits (Lagrangian relaxation).
+A route is never shown twice: candidates that follow almost the same streets as one already shown are dropped
+(90% or more overlap, or 85% for the Tuned route). So some pairs show 1, 2, 3 or 4 routes.
+Turn instructions: derived from the bearing change at each junction (slight / normal / sharp / U-turn, left or
+right), merged if closer than 35 m, with street names only where OpenStreetMap has a plain-letter name.
+
+
+9. THE DATA: REAL VS SIMULATED
+------------------------------
+REAL (from OpenStreetMap, fetched once at development time through the Overpass API; the app never calls a
+routing service):
+  - Walkable streets, paths and footways; road class; speed limits; lane counts; park and grass polygons; place
+    locations; map tiles.
+  - Stairs and private or no-foot ways are left out.
+SIMULATED (estimates, not measurements):
+  - Noise level per street: starts from road class (path ~16, footway ~22, living street ~26, service ~32,
+    residential ~40, unclassified ~46, tertiary ~60, secondary ~74, primary ~84, trunk ~92), +6 for a speed limit of
+    60 or more, +4 for 3 or more lanes, +6 near the hospital (sirens), then reduced for greenery.
+  - Crowd level per street: starts from road class, plus bumps near busy places (metro station +28 within 150 m,
+    zoo +20 within 260 m, hospital +14 within 130 m), reduced inside parks.
+  - Greenery per street: share of the street inside mapped parks/grass (plus the approximate park circles used
+    earlier where OSM has no polygon), a small bonus for paths.
+  - Walking speed: fixed 4.5 km/h (75 m per minute).
+  - The "walk" in navigation is a fixed-speed animation along the route.
+Honest data gaps: OpenStreetMap has only about a dozen green polygons and NO mapped trees in this area, so
+greenery is weak and Scenic often recommends the same route as Peaceful. There is no live traffic, crowd or noise
+data and no sensors.
+
+
+10. WHAT THE RESULTS LOOK LIKE (real output of the engine)
+----------------------------------------------------------
+Metro Station -> Malaz Zoo
+  Fastest:  38 min, 2.8 km, 83% along main roads (noise comfort 26, crowd comfort 43, greenery 39).
+  Peaceful: 42 min, 3.2 km, 37% along main roads (noise comfort 47, crowd comfort 57, greenery 35).
+  Peaceful mood recommends Peaceful (match 56 vs 46). Efficient mood recommends Fastest (match 78).
+Metro Station -> Hospital
+  Fastest: 27 min, 100% on main roads. Peaceful: 32 min (+5), 28% on main roads.
+Kuwait Roundabout Garden -> Malaz Zoo, Solitude mood: "Tuned for you" appears (37 min, match 60) and beats
+  Peaceful (36 min, match 58) and Fastest (34 min, match 52).
+Kuwait Roundabout Garden <-> Alam El Teb Hospital: only one route is shown, because the map data offers no
+  quieter way (the search finds the same main-road walk at any comfort weight).
+Across all 20 ordered pairs: 2 pairs show one route, 14 show two, 4 show three, and a mood-tuned fourth route
+appears in 2 cases. "Efficient versus the rest" is the clearest mood switch; Peaceful, Solitude and Scenic often
+agree because Al Malaz is a uniform residential grid with few parks.
+Pairs worth trying in a demo:
+  Kuwait Garden -> Zoo     Peaceful: Peaceful | Solitude: Tuned for you | Scenic: Peaceful | Efficient: Fastest
+  Metro -> Zoo             Peaceful | Peaceful | Peaceful | Fastest
+  Kuwait Garden -> Metro   Peaceful | Peaceful | Peaceful | Balanced
+
+
+11. THE ALGORITHM EXPERIMENT ("Route Lab")
+------------------------------------------
+Before porting the engine into the app, an interactive standalone page (route-lab/route-lab.html in the repo, also
+published as a private Claude artifact) tested which method gives the most peaceful path. It used a screenshot of a
+Google Maps DRIVING trip in Riyadh (Riyadh Zoo to a pin near An Narjis, Monday 9:00 typical traffic, three Google
+routes of about 24-25 min) and turned it into a graph of 39 junctions and 49 road segments, calibrated to
+Google's three routes (model 23.7 / 23.6 / 23.1 min vs Google 25 / 24 / 24 min).
+The page lets you pick a mood, change weights, hover roads, see all routes at once, step through each algorithm,
+and see every possible route plotted as time vs "calm index" with the best trade-offs ringed.
+Findings (these shaped the app):
+  - Dijkstra on a mood-weighted cost: exact. Settled 34 of 39 junctions. Fastest 23.1 min; Peaceful 27.9 min
+    (+4.9 min) with 37% less noise and 37% less crowding; Quietest possible 32.6 min.
+  - A*: same answer as Dijkstra, 24 junctions examined instead of 34.
+  - Greedy "head for the goal": ended on the busiest main road (calm index 27). Greedy "quietest next road":
+    reached calm 66 but wandered 49.8 min / 37 km, 64% worse overall. No guarantee, so only good for hints.
+  - Divide and conquer (cut the map, solve both halves, join at the cheapest cut junction): same optimum as
+    Dijkstra (cost 0.573, split at junction W3); it is a speed-up for serving a whole city, not a different answer.
+  - "Busiest" route: found by brute force (longest-path is a hard problem): 51.1 min of congested roads.
+  - Brute force over all 143 routes within 2.3x the fastest time showed only 3 meaningful trade-offs.
+Recommended stack: A* on a mood-weighted cost; divide and conquer / hierarchy when the map grows to a whole
+city; greedy only for UI hints; a weight sweep for "quietest route within +N minutes".
+
+
+12. TECH STACK AND CODE LAYOUT
+------------------------------
+Stack: React 19, TypeScript 7, Vite 8, Tailwind CSS v4, Leaflet 1.9 + OpenStreetMap tiles, Lucide icons,
+Lora + Inter fonts (self-hosted). No backend, no database, no API keys, no accounts. About 2,900 lines of
+TypeScript/TSX across 67 tracked files.
+Code layout:
+  src/App.tsx            screen flow and shared state
+  src/screens/           the 7 screens
+  src/components/        Button, MapView, MapLayout, MoodCard, MoodSwitcher, RouteCard, PlaceSelect,
+                         StepDots, DemoNote, Logo, Illustrations, ...
+  src/routing/           graph.ts (street network), cost.ts (segment cost, route style weights, detour
+                         limits), search.ts (Dijkstra / A*), planner.ts (builds routes and turn instructions)
+  src/data/              moods.ts, places.ts, routes.ts (entry point getRoutesBetween), graph.generated.json
+                         (the street network, about 180 KB), routes.generated.json (old, unused)
+  src/utils/             scoring (mood score and recommendation), geo, formatting, display text
+  scripts/               generate-graph.mjs (builds the street network from OpenStreetMap),
+                         capture-screenshots.mjs (README screenshots), build-readme-art.mjs (README animations)
+  docs/                  README pictures: animated SVGs, screenshots, mood-weights chart
+  route-lab/             the standalone algorithm experiment page
+Accessibility and quality: targets 44-48px, always-visible focus rings, reduced-motion respected, contrast
+darkened tints for text, radiogroup roles, an offline schematic map fallback.
+
+
+13. WHAT HAS BEEN DONE (history of the work)
+--------------------------------------------
+Done with Claude (Anthropic's AI coding assistant) across several sessions, each task on its own git branch:
+  0. The original MVP existed first: the seven-screen app with five places and 60 pre-made routes (three styles
+     per pair) scored by mood. Routes and scores were pre-generated and fixed.
+  1. Route Lab: an interactive page comparing greedy, divide and conquer, Dijkstra and A* on a graph built
+     from a Google Maps screenshot; found the "peaceful" path, the busiest path and every trade-off.
+  2. Routing engine ported into the app (merged pull request #1). Replaced the 60 pre-made routes with routes
+     computed live by A* over a real OpenStreetMap walking graph of Al Malaz. Added the "Tuned for you" route kind,
+     generated turn instructions, an explanation when a pair has no quieter option, and a dev script to rebuild the
+     graph. Found and fixed a real problem on the way: the "Balanced" style first converged on the Peaceful route,
+     so it became a true in-between route that is shown only if the map offers one.
+  3. README rewritten for non-technical readers (merged pull request #2): problem, solution, brand, "how it works in
+     plain words", plus six animated SVG pictures drawn from the app's real streets and routes (hero banner,
+     problem vs solution, mood switch, how it works, street web, identity board), and a script to regenerate them.
+     App screenshots and a mood-weights chart (made in another session) were included because the README links to them.
+  4. This brief.
+Working rule agreed: every new piece of work goes on its own new git branch (never directly on main), and each
+branch becomes a pull request.
+
+
+14. KNOWN LIMITATIONS
+---------------------
+  - Noise, crowd and greenery are simulated. There is no evidence yet that the "quiet" routes are actually quieter.
+  - Only one district (Al Malaz) and five fixed places. No search for any address.
+  - Walking only, one fixed speed. No stairs/accessibility profile, no shade or heat model, no time-of-day effects.
+  - Greenery data is thin (no mapped trees), so Scenic often equals Peaceful.
+  - Navigation is a simulation: no GPS, no rerouting, no voice guidance.
+  - Street names in instructions appear only where OpenStreetMap has a plain-letter name (many are Arabic).
+  - OpenStreetMap's public tile server is fine for a demo but not for production traffic.
+  - The five-leaf rating is not saved anywhere.
+  - No user testing, no analytics, no accessibility audit with real users.
+  - English only; no Arabic or right-to-left support.
+
+
+15. LEFT OUT ON PURPOSE (outside the MVP)
+-----------------------------------------
+Accounts, a backend, social features, chatbots, external AI, live crowd or noise data, payments, Arabic/RTL
+support, saved destinations and detour preferences.
+
+
+16. WHERE I WANT IDEAS
+----------------------
+  - Features that make the app more useful, more convincing in a 2-minute hackathon demo, or more fundable.
+  - Cheap ways to replace simulated data with something real or crowd-sourced.
+  - Ways to prove the routes are actually calmer (measurement, user testing, simple experiments).
+  - Features specific to Riyadh and the region (climate, culture, language, daily patterns).
+  - Ways to make the app feel calmer and more personal without becoming complicated.
+  - Business or partnership angles (who would pay, who would adopt it).
+  - What to cut or simplify, if anything.
+
+
+17. DIRECTIONS ALREADY ON THE TABLE (none decided)
+--------------------------------------------------
+Listed so the assistant does not just repeat them. These are starting points, not commitments.
+From the project's own "left out" list: accounts, saved destinations, detour preferences ("how many extra minutes
+will I accept?"), live crowd and noise data, Arabic/RTL, social features.
+Noted during the work:
+  - A "quietest route within +N minutes" slider (the algorithm already supports it through a weight sweep).
+  - Editable weight sliders in the app (they exist in Route Lab but not in the app).
+  - Real greenery and shade from satellite tree-cover data.
+  - Hour-of-week effects (the Route Lab used Monday 9:00 traffic colours).
+  - Using the five-leaf rating as feedback to tune the scores.
+  - Any address in any district; other modes (driving, transit).
+Extra directions that nobody has explored yet (suggestions, not facts): shade and summer-heat routing, prayer-time
+crowding near mosques, night-time lighting and safety, sensory/accessibility profiles, voice guidance, sharing a
+calm route with a friend, a "calm spots" layer where people report quiet places.
+
+END OF BRIEF
