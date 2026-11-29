@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import { ROUTES } from './data/routes'
 import { ArrivalScreen } from './screens/ArrivalScreen'
 import { ExploreScreen } from './screens/ExploreScreen'
 import { IntroScreen } from './screens/IntroScreen'
@@ -7,7 +6,7 @@ import { MoodScreen } from './screens/MoodScreen'
 import { NavigationScreen } from './screens/NavigationScreen'
 import { RoutesScreen } from './screens/RoutesScreen'
 import { WelcomeScreen } from './screens/WelcomeScreen'
-import type { JourneySummary, Mood, Screen } from './types'
+import type { JourneySummary, Mood, Route, Screen } from './types'
 
 /**
  * Application flow:
@@ -19,7 +18,8 @@ export default function App() {
   const [mood, setMood] = useState<Mood | null>(null)
   const [originId, setOriginId] = useState<string | null>('metro')
   const [destinationId, setDestinationId] = useState<string | null>(null)
-  const [journey, setJourney] = useState<(JourneySummary & { score: number }) | null>(null)
+  // Routes are computed on demand, so the journey carries the route it started with.
+  const [journey, setJourney] = useState<(JourneySummary & { route: Route }) | null>(null)
 
   const go = useCallback((s: Screen) => {
     setScreen(s)
@@ -27,7 +27,7 @@ export default function App() {
   }, [])
 
   const activeMood: Mood = mood ?? 'peaceful'
-  const route = journey ? ROUTES.find((r) => r.id === journey.routeId) : undefined
+  const route = journey?.route
   const handleArrive = useCallback(() => go('arrival'), [go])
 
   // Guard against reaching a screen without the state it needs (e.g. after a reload).
@@ -68,10 +68,8 @@ export default function App() {
           destinationId={destinationId}
           onMood={setMood}
           onBack={() => go('explore')}
-          onStart={(routeId, score) => {
-            const r = ROUTES.find((x) => x.id === routeId)
-            if (!r) return
-            setJourney({ routeId, score, durationMin: r.durationMin, distanceM: r.distanceM })
+          onStart={(r, score) => {
+            setJourney({ routeId: r.id, score, durationMin: r.durationMin, distanceM: r.distanceM, route: r })
             go('navigation')
           }}
         />
