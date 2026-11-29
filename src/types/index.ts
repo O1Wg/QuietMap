@@ -1,6 +1,7 @@
 export type Mood = 'peaceful' | 'solitude' | 'scenic' | 'efficient'
 
-export type RouteKind = 'fastest' | 'balanced' | 'peaceful'
+/** `tuned` is computed for the chosen mood; the other three are fixed styles. */
+export type RouteKind = 'fastest' | 'balanced' | 'peaceful' | 'tuned'
 
 export type PlaceKind = 'transit' | 'park' | 'zoo' | 'garden' | 'health'
 
@@ -49,6 +50,10 @@ export interface Route {
   to: string
   /** name of the green area the route passes through, if any */
   via: string | null
+  /** the mood a `tuned` route was computed for */
+  mood?: Mood
+  /** share of the walk (0-100) that follows secondary or primary roads */
+  mainRoadPct?: number
   distanceM: number
   durationMin: number
   attributes: RouteAttributes

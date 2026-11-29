@@ -4,6 +4,7 @@ import {
   Leaf,
   PawPrint,
   Scale,
+  SlidersHorizontal,
   Timer,
   TrainFront,
   Trees,
@@ -39,6 +40,14 @@ export const ROUTE_STYLE: Record<
   fastest: { label: 'Fastest', color: '#52668a', icon: Zap, tagline: 'Shortest time' },
   balanced: { label: 'Balanced', color: '#8a6a3c', icon: Scale, tagline: 'Quiet streets' },
   peaceful: { label: 'Peaceful', color: '#2e5e43', icon: Leaf, tagline: 'Greenest path' },
+  tuned: { label: 'Tuned for you', color: '#6c5a86', icon: SlidersHorizontal, tagline: 'Built for your mood' },
+}
+
+/** How much of a route is on main roads, stated only when the route data carries it. */
+function mainRoadNote(route: Route): string {
+  const pct = route.mainRoadPct
+  if (pct == null) return ''
+  return pct === 0 ? ' It avoids main roads entirely.' : ` ${pct}% of it follows main roads.`
 }
 
 /** One-sentence description of what a route is like (always grounded in its data). */
@@ -47,13 +56,17 @@ export function explainRoute(route: Route, fastest: Route | undefined): string {
   const extraText = extra > 0 ? `${extra} min longer than the fastest` : 'no extra time'
   switch (route.kind) {
     case 'fastest':
-      return 'The most direct walk, mostly along main streets. Quickest, but with more traffic noise and busier crossings.'
+      return `The most direct walk.${mainRoadNote(route)} Quickest, but it makes no effort to avoid noise or crowds.`
     case 'balanced':
-      return `Swaps main roads for quieter side streets where it can, ${extraText}. A good middle ground.`
+      return `Trades a little time for quieter side streets, ${extraText}.${mainRoadNote(route)} A good middle ground.`
     case 'peaceful':
       return route.via
-        ? `Detours through ${route.via} and calmer streets, ${extraText}. Quietest and greenest, though park paths can have people.`
-        : `Keeps to the greenest, calmest streets available, ${extraText}. Quietest and most pleasant surroundings.`
+        ? `Detours through ${route.via} and calmer streets, ${extraText}.${mainRoadNote(route)} Park paths can have people.`
+        : `Keeps to the quietest, greenest streets available, ${extraText}.${mainRoadNote(route)}`
+    case 'tuned': {
+      const mood = MOOD_BY_ID[route.mood ?? 'peaceful'].title.toLowerCase()
+      return `Worked out street by street for your ${mood} mood, ${extraText}.${mainRoadNote(route)}${route.via ? ` It passes through ${route.via}.` : ''}`
+    }
   }
 }
 
