@@ -1,17 +1,13 @@
-import type { Route } from '../types'
-import generated from './routes.generated.json'
+import { planRoutes } from '../routing/planner'
+import type { Mood, Route } from '../types'
 
 /**
- * Predefined demonstration routes between every pair of demo locations.
- * Geometry follows real walkable ways in Al Malaz (generated once by
- * scripts/generate-routes.mjs). Noise, crowd and greenery values are SIMULATED.
+ * Routes between two demo locations for a mood.
+ *
+ * They are computed in the browser by A* over the Al Malaz walking network
+ * (src/data/graph.generated.json, built once by scripts/generate-graph.mjs from OpenStreetMap).
+ * The streets are real. The noise, crowd and greenery level of each street is SIMULATED.
  */
-export const ROUTES = generated.routes as unknown as Route[]
-
-export function getRoutesBetween(fromId: string | null, toId: string | null): Route[] {
-  if (!fromId || !toId || fromId === toId) return []
-  const order = { fastest: 0, balanced: 1, peaceful: 2 } as const
-  return ROUTES.filter((r) => r.from === fromId && r.to === toId).sort(
-    (a, b) => order[a.kind] - order[b.kind],
-  )
+export function getRoutesBetween(fromId: string | null, toId: string | null, mood: Mood): Route[] {
+  return planRoutes(fromId, toId, mood)
 }

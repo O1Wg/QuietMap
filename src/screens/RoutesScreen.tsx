@@ -8,13 +8,13 @@ import { MoodSwitcher } from '../components/MoodSwitcher'
 import { RouteCard } from '../components/RouteCard'
 import { PLACE_BY_ID } from '../data/places'
 import { getRoutesBetween } from '../data/routes'
-import type { Mood } from '../types'
+import type { Mood, Route } from '../types'
 import { ROUTE_STYLE } from '../utils/display'
 import { buildPath, pointAt, toLatLngs } from '../utils/geo'
 import { scoreRoutes } from '../utils/scoring'
 
 // Fraction along each line where its name tag sits, so tags rarely overlap.
-const LABEL_AT = { fastest: 0.3, balanced: 0.5, peaceful: 0.7 } as const
+const LABEL_AT = { fastest: 0.2, balanced: 0.4, tuned: 0.6, peaceful: 0.8 } as const
 
 interface RoutesScreenProps {
   mood: Mood
@@ -22,11 +22,12 @@ interface RoutesScreenProps {
   destinationId: string
   onMood: (m: Mood) => void
   onBack: () => void
-  onStart: (routeId: string, score: number) => void
+  onStart: (route: Route, score: number) => void
 }
 
 export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, onStart }: RoutesScreenProps) {
-  const routes = useMemo(() => getRoutesBetween(originId, destinationId), [originId, destinationId])
+  // Computed in the browser by A* over the walking network; the mood-tuned route changes with the mood.
+  const routes = useMemo(() => getRoutesBetween(originId, destinationId, mood), [originId, destinationId, mood])
   const scored = useMemo(() => scoreRoutes(routes, mood), [routes, mood])
   // Best match first, so the recommendation is always at the top of the list.
   const ordered = useMemo(() => [...scored].sort((a, b) => b.score - a.score), [scored])
@@ -131,6 +132,11 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
               onSelect={() => setPicked(item.route.id)}
             />
           ))}
+          {routes.length === 1 && (
+            <DemoNote className="pt-1">
+              The map data shows no quieter way between these two places, so only one route is offered.
+            </DemoNote>
+          )}
           <DemoNote className="pt-1" />
         </div>
 
@@ -144,7 +150,7 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
           >
             Back
           </Button>
-          <Button disabled={!selected} onClick={() => selected && onStart(selected.route.id, selected.score)}>
+          <Button disabled={!selected} onClick={() => selected && onStart(selected.route, selected.score)}>
             Start journey
           </Button>
         </div>
