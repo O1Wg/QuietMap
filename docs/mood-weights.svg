@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="326" viewBox="0 0 720 326" role="img" aria-labelledby="t d" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="t">How each QuietMap mood weighs a route</title>
+  <desc id="d">Four stacked bars. Peaceful: noise 40%, crowds 30%, time 20%, greenery 10%. Solitude: noise 25%, crowds 45%, time 25%, greenery 5%. Scenic: noise 20%, crowds 10%, time 10%, greenery 60%. Efficient: noise 10%, crowds 10%, time 70%, greenery 10%.</desc>
+  <defs>
+    <clipPath id="bar"><rect width="560" height="30" rx="15"/></clipPath>
+  </defs>
+
+  <rect width="720" height="326" rx="20" fill="#F5F3E9"/>
+
+  <text x="28" y="40" font-size="18" font-weight="700" fill="#243D31">How each mood weighs a route</text>
+
+  <!-- legend -->
+  <g font-size="13" fill="#243D31">
+    <circle cx="34" cy="68" r="6" fill="#243D31"/><text x="46" y="73">Noise comfort</text>
+    <circle cx="186" cy="68" r="6" fill="#87A98C"/><text x="198" y="73">Crowd comfort</text>
+    <circle cx="340" cy="68" r="6" fill="#8293AD"/><text x="352" y="73">Travel efficiency</text>
+    <circle cx="500" cy="68" r="6" fill="#CBAD85"/><text x="512" y="73">Greenery</text>
+  </g>
+
+  <!-- rows: label + stacked bar (bar starts at x=130, 560 wide, so 1% = 5.6px) -->
+  <g font-size="15" font-weight="600" fill="#243D31">
+    <text x="28" y="125">Peaceful</text>
+    <text x="28" y="177">Solitude</text>
+    <text x="28" y="229">Scenic</text>
+    <text x="28" y="281">Efficient</text>
+  </g>
+
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <!-- Peaceful 40 / 30 / 20 / 10 -->
+    <g transform="translate(130 103)" clip-path="url(#bar)">
+      <rect x="0" width="224" height="30" fill="#243D31"/><text x="112" y="20" fill="#F5F3E9">40%</text>
+      <rect x="224" width="168" height="30" fill="#87A98C"/><text x="308" y="20" fill="#1B2D24">30%</text>
+      <rect x="392" width="112" height="30" fill="#8293AD"/><text x="448" y="20" fill="#1B2D24">20%</text>
+      <rect x="504" width="56" height="30" fill="#CBAD85"/><text x="532" y="20" fill="#1B2D24">10%</text>
+    </g>
+    <!-- Solitude 25 / 45 / 25 / 5 -->
+    <g transform="translate(130 155)" clip-path="url(#bar)">
+      <rect x="0" width="140" height="30" fill="#243D31"/><text x="70" y="20" fill="#F5F3E9">25%</text>
+      <rect x="140" width="252" height="30" fill="#87A98C"/><text x="266" y="20" fill="#1B2D24">45%</text>
+      <rect x="392" width="140" height="30" fill="#8293AD"/><text x="462" y="20" fill="#1B2D24">25%</text>
+      <rect x="532" width="28" height="30" fill="#CBAD85"/><text x="546" y="20" fill="#1B2D24">5%</text>
+    </g>
+    <!-- Scenic 20 / 10 / 10 / 60 -->
+    <g transform="translate(130 207)" clip-path="url(#bar)">
+      <rect x="0" width="112" height="30" fill="#243D31"/><text x="56" y="20" fill="#F5F3E9">20%</text>
+      <rect x="112" width="56" height="30" fill="#87A98C"/><text x="140" y="20" fill="#1B2D24">10%</text>
+      <rect x="168" width="56" height="30" fill="#8293AD"/><text x="196" y="20" fill="#1B2D24">10%</text>
+      <rect x="224" width="336" height="30" fill="#CBAD85"/><text x="392" y="20" fill="#1B2D24">60%</text>
+    </g>
+    <!-- Efficient 10 / 10 / 70 / 10 -->
+    <g transform="translate(130 259)" clip-path="url(#bar)">
+      <rect x="0" width="56" height="30" fill="#243D31"/><text x="28" y="20" fill="#F5F3E9">10%</text>
+      <rect x="56" width="56" height="30" fill="#87A98C"/><text x="84" y="20" fill="#1B2D24">10%</text>
+      <rect x="112" width="392" height="30" fill="#8293AD"/><text x="308" y="20" fill="#1B2D24">70%</text>
+      <rect x="504" width="56" height="30" fill="#CBAD85"/><text x="532" y="20" fill="#1B2D24">10%</text>
+    </g>
+  </g>
+
+  <text x="28" y="314" font-size="12" fill="#5A6B5F">compatibility = Σ (attribute score × weight), each attribute scored 0–100</text>
+</svg>
