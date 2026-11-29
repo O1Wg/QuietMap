@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+scripts/.osrm-cache.json
+scripts/.gen.log
+.claude/settings.local.json
+tsconfig.tsbuildinfo
+reference/
