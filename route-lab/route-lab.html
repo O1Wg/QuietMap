@@ -1,0 +1,1366 @@
+<title>QuietMap Route Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap">
+<style>
+/* Layout concept: a calm, ivory-and-forest workbench. One large schematic map beside the controls,
+   then the full set of possible routes, then the algorithm verdict. Palette and type come from the
+   QuietMap app (Warm Ivory, Deep Forest, Soft Sage, Earth Sand, Quiet Blue; Lora + Inter). */
+:root {
+  --bg: #F5F3E9;
+  --surface: #FBFAF5;
+  --surface-2: #EEECDF;
+  --ink: #243D31;
+  --ink-2: #455B4F;
+  --ink-3: #5B6F63;
+  --line: #D9D6C6;
+  --line-2: #C6C2AE;
+  --accent: #2E6B49;
+  --accent-soft: #DDE5D8;
+  --on-accent: #F7F5EC;
+  --sand-ink: #7D5B2C;
+  --quiet-ink: #46597A;
+  --bad: #B4472F;
+
+  --map-bg: #ECE9DA;
+  --map-block: #E1DDC9;
+  --map-hatch: #C9B48C;
+  --map-ctx: #D3CFBA;
+  --map-label: #7A8478;
+
+  --tr-g: #4FA36B;
+  --tr-y: #E3B23C;
+  --tr-r: #D1503C;
+  --ramp-0: #E6DABF; --ramp-1: #CDB07A; --ramp-2: #B58845; --ramp-3: #8F5A1F; --ramp-4: #5E3410;
+  --gr-0: #D6E2CC; --gr-1: #A9C99C; --gr-2: #6FA66F; --gr-3: #3F8049; --gr-4: #1F5A33;
+  --ex-0: #F2E3C2; --ex-1: #E0B96B; --ex-2: #C0873A; --ex-3: #8B5420; --ex-4: #4E2C12;
+
+  --c-fast: #2A78D6;
+  --c-short: #1BAF7A;
+  --c-peace: #0A7D32;
+  --c-quiet: #6250D6;
+  --c-busy: #A3123F;
+  --c-gg: #EB6834;
+  --c-gh: #D6508A;
+
+  --shadow: 0 1px 2px rgba(36, 61, 49, 0.06), 0 8px 24px rgba(36, 61, 49, 0.06);
+  --serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101A14; --surface: #16241C; --surface-2: #1C2D23;
+    --ink: #E6EDE2; --ink-2: #B4C3B8; --ink-3: #8FA295;
+    --line: #2A3B30; --line-2: #3A5144;
+    --accent: #86C79A; --accent-soft: #223A2B; --on-accent: #0F1A13;
+    --sand-ink: #D8B987; --quiet-ink: #A9BAD6; --bad: #EE8A72;
+    --map-bg: #121E17; --map-block: #1A2A20; --map-hatch: #5B5236; --map-ctx: #2A3A2F; --map-label: #7D9184;
+    --tr-g: #4FB379; --tr-y: #E5B84A; --tr-r: #E0614D;
+    --ramp-0: #33402F; --ramp-1: #6B6A3A; --ramp-2: #A5823A; --ramp-3: #D49A3C; --ramp-4: #F4BE52;
+    --gr-0: #2B3D30; --gr-1: #3F6B48; --gr-2: #5C9A60; --gr-3: #7FC083; --gr-4: #B2EDB0;
+    --ex-0: #3A3322; --ex-1: #6E5A2A; --ex-2: #A47E34; --ex-3: #D5A04A; --ex-4: #F7D58A;
+    --c-fast: #3987E5; --c-short: #26B98A; --c-peace: #2FCB57; --c-quiet: #9085E9; --c-busy: #FF7A9A; --c-gg: #E8703C; --c-gh: #E0679A;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101A14; --surface: #16241C; --surface-2: #1C2D23;
+  --ink: #E6EDE2; --ink-2: #B4C3B8; --ink-3: #8FA295;
+  --line: #2A3B30; --line-2: #3A5144;
+  --accent: #86C79A; --accent-soft: #223A2B; --on-accent: #0F1A13;
+  --sand-ink: #D8B987; --quiet-ink: #A9BAD6; --bad: #EE8A72;
+  --map-bg: #121E17; --map-block: #1A2A20; --map-hatch: #5B5236; --map-ctx: #2A3A2F; --map-label: #7D9184;
+  --tr-g: #4FB379; --tr-y: #E5B84A; --tr-r: #E0614D;
+  --ramp-0: #33402F; --ramp-1: #6B6A3A; --ramp-2: #A5823A; --ramp-3: #D49A3C; --ramp-4: #F4BE52;
+  --gr-0: #2B3D30; --gr-1: #3F6B48; --gr-2: #5C9A60; --gr-3: #7FC083; --gr-4: #B2EDB0;
+  --ex-0: #3A3322; --ex-1: #6E5A2A; --ex-2: #A47E34; --ex-3: #D5A04A; --ex-4: #F7D58A;
+  --c-fast: #3987E5; --c-short: #26B98A; --c-peace: #2FCB57; --c-quiet: #9085E9; --c-busy: #FF7A9A; --c-gg: #E8703C; --c-gh: #E0679A;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.55 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 56px;
+}
+.wrap { max-width: 1280px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; margin: 0; color: var(--ink); }
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.55rem); line-height: 1.15; max-width: 22ch; }
+h2 { font-size: 1.25rem; line-height: 1.25; }
+h3 { font-size: 1.05rem; line-height: 1.3; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+
+/* top bar + intro */
+.top { display: flex; align-items: center; gap: 10px; padding-block: 18px 6px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 600; font-size: 1.1rem; }
+.brand svg { flex: none; }
+.brand .tag { font-family: var(--sans); font-weight: 500; font-size: 0.8rem; color: var(--ink-3); padding: 2px 9px; border: 1px solid var(--line-2); border-radius: 99px; }
+.intro { display: grid; gap: 14px; padding-block: 18px 26px; }
+.intro .lede { max-width: 68ch; color: var(--ink-2); font-size: 1.02rem; }
+.sim { display: inline-flex; gap: 8px; align-items: flex-start; max-width: 68ch; font-size: 0.86rem; color: var(--ink-2); background: var(--accent-soft); border-radius: 10px; padding: 9px 12px; }
+.sim b { color: var(--ink); font-weight: 600; }
+
+/* lab grid */
+.lab { display: flex; flex-direction: column; gap: 16px; }
+.lab-left, .lab-right { display: contents; }
+#moodCard { order: 1; } #mapCard { order: 2; } #routesCard { order: 3; } #explorer { order: 4; }
+@media (min-width: 1040px) {
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+  .lab-left, .lab-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+}
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 12px; }
+.pill { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; color: var(--sand-ink); border: 1px solid var(--line-2); border-radius: 99px; padding: 2px 10px; white-space: nowrap; }
+.hint { font-size: 0.82rem; color: var(--ink-3); }
+
+/* segmented + chips */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; padding: 6px 11px; border-radius: 7px; font-size: 0.84rem; font-weight: 500; color: var(--ink-2); min-height: 34px; }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgba(0,0,0,.06); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line-2); background: var(--surface); border-radius: 99px; padding: 8px 15px; font-weight: 500; font-size: 0.9rem; min-height: 40px; color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.mood-desc { margin-top: 10px; color: var(--ink-2); font-size: 0.9rem; min-height: 2.8em; }
+
+/* sliders */
+.sliders { display: grid; gap: 10px; margin-top: 8px; }
+.srow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.srow label { font-size: 0.86rem; font-weight: 500; }
+.srow output { font-size: 0.84rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.srow input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 2px 0 0; height: 24px; }
+
+/* map */
+.mapwrap { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--map-bg); }
+.mapwrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.tip { position: absolute; z-index: 3; pointer-events: none; max-width: 250px; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; line-height: 1.4; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.tip b { font-weight: 600; }
+.tip .dim { opacity: 0.75; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; font-size: 0.8rem; color: var(--ink-2); }
+.legend .it { display: inline-flex; align-items: center; gap: 7px; }
+.legend .sw { width: 22px; height: 5px; border-radius: 3px; display: inline-block; }
+.legend .ramp { width: 110px; height: 8px; border-radius: 4px; display: inline-block; }
+.legend .hatch { width: 16px; height: 12px; border-radius: 3px; border: 1px solid var(--map-hatch); background: repeating-linear-gradient(45deg, var(--map-hatch) 0 1.5px, transparent 1.5px 5px); display: inline-block; }
+.legend .hosp { width: 14px; height: 14px; border-radius: 50%; background: var(--c-busy); color: #fff; font-size: 9px; font-weight: 700; display: inline-grid; place-items: center; }
+
+/* routes list */
+.verdict { font-size: 0.95rem; color: var(--ink-2); margin-bottom: 12px; }
+.verdict strong { color: var(--ink); font-weight: 600; }
+.verdict .good { color: var(--accent); font-weight: 600; }
+.rlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rrow { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.rrow:hover, .rrow.hl { border-color: var(--line-2); background: var(--surface-2); }
+.rrow input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.rrow .nm { font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rrow .line { width: 26px; height: 0; border-top-width: 4px; border-top-style: solid; flex: none; border-radius: 2px; }
+.rrow .mt { grid-column: 2; font-size: 0.76rem; color: var(--ink-3); }
+.rrow .st { grid-column: 3; grid-row: 1 / span 2; text-align: right; font-size: 0.8rem; color: var(--ink-2); line-height: 1.35; }
+.rrow .st b { color: var(--ink); font-weight: 600; font-size: 0.9rem; }
+.rrow .calm { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--ink-3); }
+.bar { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-2); position: relative; overflow: hidden; border: 1px solid var(--line); }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+.rrow .same { font-size: 0.72rem; color: var(--sand-ink); font-weight: 600; }
+
+/* explorer */
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 500; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.tabs { margin-bottom: 12px; }
+.idea { color: var(--ink-2); font-size: 0.92rem; max-width: 72ch; }
+.scrub { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin-top: 12px; }
+.scrub button { border: 1px solid var(--line-2); background: var(--surface); border-radius: 8px; padding: 6px 14px; font-weight: 600; font-size: 0.84rem; min-height: 36px; min-width: 76px; }
+.scrub button:disabled { opacity: 0.45; cursor: default; }
+.scrub input { width: 100%; accent-color: var(--accent); }
+.scrub .lbl { grid-column: 1 / -1; font-size: 0.82rem; color: var(--ink-2); min-height: 1.3em; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0 0; }
+.stats div { background: var(--surface-2); border-radius: 10px; padding: 9px 11px; }
+.stats dt { font-size: 0.72rem; color: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+.stats dd { margin: 2px 0 0; font-weight: 600; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.stats dd small { font-weight: 400; color: var(--ink-3); font-size: 0.78rem; }
+.ok { color: var(--accent); } .worse { color: var(--bad); }
+.tbl-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.84rem; }
+th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); background: var(--surface-2); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; }
+tr.best td { font-weight: 600; background: var(--accent-soft); }
+.tbl-wrap button { border: 1px solid var(--line-2); background: var(--surface); border-radius: 6px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; }
+
+/* sections */
+section.block { margin-top: 38px; display: grid; gap: 16px; }
+section.block > .sec-head { display: grid; gap: 6px; max-width: 72ch; }
+section.block > .sec-head p { color: var(--ink-2); }
+.all-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 920px) { .all-grid { grid-template-columns: minmax(0, 1fr); } }
+#scatter { position: relative; width: 100%; }
+#scatter svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pick .mapwrap { max-width: 420px; }
+.pick h3 { margin-bottom: 8px; }
+.pick .stats { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.via { margin-top: 10px; font-size: 0.84rem; color: var(--ink-2); }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; padding: 6px 0; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--ink-2); margin-top: 8px; }
+.chart-legend .it { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.algo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; }
+.algo { display: grid; gap: 10px; align-content: start; }
+.algo .tagline { font-weight: 500; color: var(--ink-2); font-size: 0.92rem; }
+.algo .here { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; color: var(--ink-2); }
+.algo .here b { color: var(--ink); font-weight: 600; }
+.algo .use { font-size: 0.86rem; color: var(--ink-2); }
+.algo .use b { color: var(--ink); }
+.badge { justify-self: start; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; }
+.badge.exact { background: var(--accent-soft); color: var(--accent); }
+.badge.heur { background: color-mix(in srgb, var(--bad) 16%, var(--surface)); color: var(--bad); }
+.badge.scale { background: var(--surface-2); color: var(--quiet-ink); }
+code { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 0.85em; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+.formula { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 0.8rem; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; overflow-x: auto; color: var(--ink-2); line-height: 1.6; }
+.rec { border-color: var(--accent); background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--surface); }
+.rec ol { margin: 10px 0 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--ink-2); }
+.rec li b { color: var(--ink); }
+.data-tbl td, .data-tbl th { white-space: normal; vertical-align: top; min-width: 140px; }
+footer { margin-top: 40px; font-size: 0.8rem; color: var(--ink-3); max-width: 80ch; }
+
+/* svg text */
+svg text { font-family: var(--sans); }
+.halo { paint-order: stroke; stroke: var(--map-bg); stroke-linejoin: round; }
+
+@media (max-width: 520px) { .card { padding: 14px; } .sim { font-size: 0.82rem; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+</style>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--accent)"/><path d="M7 17c3-1 4-5 7-5s4 3 7 2" fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="8" r="1.8" fill="var(--on-accent)"/></svg>
+      QuietMap <span class="tag">Route lab</span>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>The most peaceful path from Riyadh Zoo to the Escape Game pin</h1>
+    <p class="lede">Your screenshot, turned into a graph of <span id="nNodes" class="num">39</span> junctions and <span id="nEdges" class="num">49</span> road segments. Every segment carries a travel time, a noise level, a crowding level and a greenery level. Pick how the trip should feel and each algorithm below runs live on that same graph.</p>
+    <p class="sim"><b>Simulated scores.</b> Noise, crowding and greenery are estimated from road type and the typical-traffic colours on the map (Monday, 9:00). They are not measurements.</p>
+  </header>
+
+  <main>
+    <div class="lab">
+      <div class="lab-left">
+        <section class="card" id="mapCard" aria-labelledby="mapH">
+          <div class="card-head">
+            <h2 id="mapH">Riyadh, Monday 9:00</h2>
+            <div class="seg" role="group" aria-label="Colour the roads by">
+              <button type="button" data-layer="traffic" aria-pressed="true">Traffic</button>
+              <button type="button" data-layer="noise" aria-pressed="false">Noise</button>
+              <button type="button" data-layer="busy" aria-pressed="false">Crowding</button>
+              <button type="button" data-layer="green" aria-pressed="false">Greenery</button>
+            </div>
+          </div>
+          <div class="mapwrap" id="mapWrap">
+            <svg id="map" role="img" aria-label="Schematic road map from Riyadh Zoo in the south to the Escape Game pin in the north, with the routes chosen on the right."></svg>
+            <div class="tip" id="tip" role="tooltip" hidden></div>
+          </div>
+          <div class="legend" id="mapLegend"></div>
+        </section>
+
+        <section class="card" id="explorer" aria-labelledby="expH">
+          <div class="card-head">
+            <h2 id="expH">Watch an algorithm search</h2>
+            <label class="switch"><input type="checkbox" id="expOn"> Show on map</label>
+          </div>
+          <div class="seg tabs" role="group" aria-label="Algorithm" id="expTabs">
+            <button type="button" data-alg="dijkstra" aria-pressed="true">Dijkstra</button>
+            <button type="button" data-alg="astar" aria-pressed="false">A*</button>
+            <button type="button" data-alg="greedygoal" aria-pressed="false">Greedy to goal</button>
+            <button type="button" data-alg="greedyhop" aria-pressed="false">Greedy quiet hop</button>
+            <button type="button" data-alg="dc" aria-pressed="false">Divide &amp; conquer</button>
+          </div>
+          <p class="idea" id="expIdea"></p>
+          <div class="scrub" id="expScrub">
+            <button type="button" id="expPlay">Play</button>
+            <input type="range" id="expStep" min="0" max="1" value="1" aria-label="Search step">
+            <div class="lbl" id="expLbl" aria-live="polite"></div>
+          </div>
+          <dl class="stats" id="expStats"></dl>
+          <div id="expExtra"></div>
+        </section>
+      </div>
+
+      <div class="lab-right">
+        <section class="card" id="moodCard" aria-labelledby="moodH">
+          <div class="card-head"><h2 id="moodH">How should the trip feel?</h2></div>
+          <div class="chips" role="group" aria-label="Mood presets" id="moodChips"></div>
+          <p class="mood-desc" id="moodDesc"></p>
+          <div class="sliders" id="sliders"></div>
+          <p class="hint" style="margin-top:10px">The four weights are shared out automatically, so only their balance matters.</p>
+        </section>
+
+        <section class="card" id="routesCard" aria-labelledby="rH">
+          <div class="card-head"><h2 id="rH">Every kind of route</h2><span class="pill">Simulated scores</span></div>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+          <ul class="rlist" id="rlist"></ul>
+          <p class="hint" style="margin-top:10px">Tick a route to draw it. Routes that share a road are drawn side by side. Calm index: higher means quieter, less crowded and greener.</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="block" aria-labelledby="allH">
+      <div class="sec-head">
+        <span class="eyebrow">Brute force</span>
+        <h2 id="allH">All <span id="allN" class="num">0</span> routes worth considering</h2>
+        <p id="allLede"></p>
+      </div>
+      <div class="all-grid">
+        <div class="card">
+          <div id="scatter"></div>
+          <div class="chart-legend" id="scatterLegend"></div>
+          <details>
+            <summary>Table view: the best trade-offs</summary>
+            <div class="tbl-wrap"><table id="frontTbl"></table></div>
+          </details>
+        </div>
+        <aside class="card pick" id="pickCard" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="algH">
+      <div class="sec-head">
+        <span class="eyebrow">Methods</span>
+        <h2 id="algH">Greedy, divide and conquer, or Dijkstra?</h2>
+        <p>Each one is run on this exact map with your current weights, so the numbers below change when you move the sliders.</p>
+      </div>
+      <div class="algo-grid" id="algoGrid"></div>
+      <div class="card rec" id="recCard"></div>
+    </section>
+
+    <section class="block" aria-labelledby="dataH">
+      <div class="sec-head">
+        <span class="eyebrow">Data</span>
+        <h2 id="dataH">What the scores are made of</h2>
+        <p>The graph is calibrated to the three Google routes on your screenshot. Everything else is a stand-in you would replace with real data.</p>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap"><table class="data-tbl" id="dataTbl"></table></div>
+        <div class="formula" style="margin-top:14px" id="formulaBox"></div>
+        <p class="hint" style="margin-top:12px">This map shows driving. The QuietMap app routes on foot. The engine is the same: swap the speed table, add sidewalks, and use pedestrian crowding instead of traffic.</p>
+      </div>
+    </section>
+
+    <footer>
+      Layout redrawn from your Google Maps screenshot. Road colours show the typical-traffic layer for Monday 9:00. Roads that Google's three routes use are traced from the screenshot. The remaining roads are inferred from the road types visible on it, so treat them as plausible, not surveyed.
+    </footer>
+  </main>
+</div>
+
+<script>
+/* QuietMap route lab — graph model + routing algorithms.
+   Coordinates are the pixel positions on the user's Google Maps screenshot (1501 px wide). */
+const Engine = (() => {
+  const KM_PER_PX = 0.0236;   // calibrated so the 25-min Google route reads ~20.6 km
+  const T_REF = 25;           // minutes; normalises time so cost terms share a scale
+
+  /* ---------- nodes ---------- */
+  const N = {
+    S:  [628, 1016, 'Riyadh Zoo'],
+    A1: [607, 922], A2: [733, 826], A3: [708, 752], A4: [686, 706], A5: [660, 660],
+    A5c:[626, 606], A6: [600, 545], A7: [575, 478], A8: [553, 425], A9: [530, 365],
+    D:  [498, 302, 'Destination pin'],
+    W0: [578, 995], X:  [566, 935], W1: [565, 880], W2: [512, 772], W3: [470, 682],
+    W4: [410, 525], W5: [545, 462],
+    Y1: [500, 958], Y2: [437, 985], R2: [392, 890], R3: [330, 785], R4: [265, 655],
+    R5: [222, 571], R6: [175, 470],
+    L1: [480, 868], K1: [400, 735], L3: [350, 600], N1: [350, 490], N2: [395, 400], N3: [445, 320],
+    K2: [555, 640], X1: [770, 535], X2: [868, 507],
+    E1: [840, 745], E2: [905, 700], H1: [680, 395], H2: [872, 307],
+  };
+
+  /* ---------- edges ----------
+     [from, to, class, traffic, corridor, options]
+     class:   exp | art | col | loc          traffic: g | y | r  (Mon 9:00 typical-traffic colours)
+     options: via (bend points), hosp (hospital on the road), green (override 0-100) */
+  const E_RAW = [
+    ['S','A1','art','y','diag'], ['A1','A2','art','r','diag',{via:[[640,893]]}],
+    ['A2','A3','art','r','diag'], ['A3','A4','art','y','diag'], ['A4','A5','art','y','diag'],
+    ['A5','A5c','art','y','diag'], ['A5c','A6','art','y','diag'], ['A6','A7','art','g','diag'],
+    ['A7','A8','art','g','diag'], ['A8','A9','art','g','diag'], ['A9','D','col','y','diag',{via:[[498,326]]}],
+
+    ['S','W0','col','g','west',{green:75}], ['W0','X','col','g','west',{green:50}], ['X','W1','col','g','west'],
+    ['W1','W2','art','y','west'], ['W2','W3','art','y','west'], ['W3','W4','art','y','west'],
+    ['W4','W5','art','y','west'], ['W5','A7','art','y','west'],
+    ['W2','A4','art','y','conn',{via:[[610,742]]}],
+
+    ['X','Y1','art','r','r522'], ['Y1','Y2','art','r','r522',{hosp:true}],
+    ['Y2','R2','art','y','r65'], ['R2','R3','art','y','r65'], ['R3','R4','art','y','r65',{hosp:true}],
+    ['R4','R5','art','g','r65'], ['R5','R6','art','g','r65'],
+
+    ['W1','L1','loc','g','local',{green:50}], ['L1','R2','loc','g','local',{green:50}],
+    ['R3','K1','art','y','cross'], ['K1','W3','art','y','cross'], ['W3','K2','art','y','cross'],
+    ['K2','A5c','art','r','cross'], ['A5c','X1','art','r','cross',{hosp:true}], ['X1','X2','art','y','cross'],
+    ['R4','L3','loc','g','local'], ['L3','W4','col','g','local'], ['W3','L3','loc','g','local'],
+    ['W4','N1','loc','g','local',{green:50}], ['N1','N2','loc','g','local',{green:60}],
+    ['N2','N3','loc','g','local',{green:60}], ['N3','D','loc','g','local',{green:55}],
+    ['R6','N1','col','g','local'],
+
+    ['A2','E1','art','r','east'], ['E1','E2','art','r','east'], ['E2','X2','col','y','east'],
+    ['X2','H2','art','g','east'], ['H2','H1','exp','g','r80'], ['H1','A8','exp','g','r80'],
+  ];
+
+  const SPEED = { exp: 90, art: 72, col: 54, loc: 34 };
+  const TRAF_MULT = { g: 1.0, y: 0.82, r: 0.52 };
+  const NOISE_BASE = { exp: 80, art: 68, col: 46, loc: 24 };
+  const NOISE_TRAF = { g: 0, y: 5, r: 10 };
+  const BUSY_TRAF = { g: 30, y: 58, r: 86 };
+  const BUSY_CLS = { exp: 0, art: 8, col: -4, loc: -18 };
+  const GREEN_BASE = { exp: 5, art: 10, col: 25, loc: 35 };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const nodes = Object.keys(N).map((id) => ({ id, x: N[id][0], y: N[id][1], name: N[id][2] || null }));
+  const nodeById = Object.fromEntries(nodes.map((n) => [n.id, n]));
+
+  const edges = E_RAW.map(([a, b, cls, traf, corridor, o = {}], i) => {
+    const pts = [[nodeById[a].x, nodeById[a].y], ...(o.via || []), [nodeById[b].x, nodeById[b].y]];
+    let px = 0;
+    for (let k = 1; k < pts.length; k++) px += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+    const km = px * KM_PER_PX * 1.03;
+    const speed = SPEED[cls] * TRAF_MULT[traf];
+    const min = (km / speed) * 60;
+    const green = o.green != null ? o.green : GREEN_BASE[cls];
+    const hosp = !!o.hosp;
+    const noise = clamp(NOISE_BASE[cls] + NOISE_TRAF[traf] + (hosp ? 7 : 0) - 0.15 * green, 8, 97);
+    const busy = clamp(BUSY_TRAF[traf] + BUSY_CLS[cls] + (hosp ? 6 : 0), 5, 98);
+    return { i, a, b, cls, traf, corridor, pts, km, min, green, hosp, noise, busy };
+  });
+
+  const adj = {};
+  nodes.forEach((n) => (adj[n.id] = []));
+  edges.forEach((e) => {
+    adj[e.a].push({ to: e.b, e });
+    adj[e.b].push({ to: e.a, e });
+  });
+
+  /* ---------- cost model ----------
+     Edge cost = time share × (efficiency weight + weighted discomfort), so every term is exposure
+     (intensity × minutes). Additive and non-negative → Dijkstra is exact. */
+  const MOODS = {
+    peaceful: { noise: 0.4, crowd: 0.3, efficiency: 0.2, greenery: 0.1 },
+    solitude: { noise: 0.25, crowd: 0.45, efficiency: 0.25, greenery: 0.05 },
+    scenic:   { noise: 0.2, crowd: 0.1, efficiency: 0.1, greenery: 0.6 },
+    efficient:{ noise: 0.1, crowd: 0.1, efficiency: 0.7, greenery: 0.1 },
+  };
+  const rate = (e, w) => w.noise * (e.noise / 100) + w.crowd * (e.busy / 100) + w.greenery * (1 - e.green / 100);
+  const edgeCost = (e, w) => (e.min / T_REF) * (w.efficiency + rate(e, w));
+  const W_TIME = { noise: 0, crowd: 0, efficiency: 1, greenery: 0 };
+  const W_NOISE = { noise: 1, crowd: 0, efficiency: 0.05, greenery: 0 };
+  // "busiest" wants high crowd: cost shrinks on busy edges (still length-aware so it can't wander forever)
+  const busiestCost = (e) => (e.min / T_REF) * (0.1 + (1 - e.busy / 100));
+
+  /* ---------- helpers ---------- */
+  function pathEdges(path) {
+    const out = [];
+    for (let k = 1; k < path.length; k++) {
+      const u = path[k - 1], v = path[k];
+      out.push(adj[u].find((h) => h.to === v).e);
+    }
+    return out;
+  }
+  const CALM_W = { noise: 0.5, crowd: 0.375, green: 0.125 }; // Peaceful mood weights without efficiency, renormalised
+  function stats(path) {
+    const es = pathEdges(path);
+    let min = 0, km = 0, wn = 0, wc = 0, wg = 0;
+    es.forEach((e) => { min += e.min; km += e.km; wn += e.noise * e.min; wc += e.busy * e.min; wg += e.green * e.min; });
+    const noise = wn / min, busy = wc / min, green = wg / min;
+    const calm = 100 - (CALM_W.noise * noise + CALM_W.crowd * busy + CALM_W.green * (100 - green));
+    return { min, km, noise, busy, green, calm, hops: es.length };
+  }
+  const euclidKm = (a, b) => Math.hypot(nodeById[a].x - nodeById[b].x, nodeById[a].y - nodeById[b].y) * KM_PER_PX;
+
+  /* ---------- min-heap ---------- */
+  class Heap {
+    constructor() { this.a = []; }
+    get size() { return this.a.length; }
+    push(k, v) { const a = this.a; a.push([k, v]); let i = a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (a[p][0] <= a[i][0]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }
+    pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, m = i; if (l < a.length && a[l][0] < a[m][0]) m = l; if (r < a.length && a[r][0] < a[m][0]) m = r; if (m === i) break; [a[m], a[i]] = [a[i], a[m]]; i = m; } } return top; }
+  }
+
+  /* ---------- Dijkstra / A* (same loop, h = 0 for Dijkstra) ---------- */
+  function search(src, dst, costFn, h) {
+    const dist = { [src]: 0 }, prev = {}, done = new Set(), order = [];
+    const heap = new Heap();
+    heap.push(h ? h(src) : 0, src);
+    while (heap.size) {
+      const [, u] = heap.pop();
+      if (done.has(u)) continue;
+      done.add(u);
+      order.push({ node: u, cost: dist[u] });
+      if (u === dst) break;
+      for (const { to, e } of adj[u]) {
+        const nd = dist[u] + costFn(e);
+        if (nd < (dist[to] ?? Infinity)) { dist[to] = nd; prev[to] = u; heap.push(nd + (h ? h(to) : 0), to); }
+      }
+    }
+    return { path: rebuild(prev, src, dst), cost: dist[dst], order, dist, prev };
+  }
+  function rebuild(prev, src, dst) {
+    if (src !== dst && !(dst in prev)) return null;
+    const p = [dst]; while (p[0] !== src) p.unshift(prev[p[0]]); return p;
+  }
+  const dijkstra = (src, dst, costFn) => search(src, dst, costFn, null);
+  function astar(src, dst, costFn) {
+    let minRatio = Infinity;
+    edges.forEach((e) => { minRatio = Math.min(minRatio, costFn(e) / (e.pts.reduce((s, p, k, a) => k ? s + Math.hypot(p[0] - a[k - 1][0], p[1] - a[k - 1][1]) : 0, 0) * KM_PER_PX)); });
+    return search(src, dst, costFn, (n) => euclidKm(n, dst) * minRatio * 0.999);
+  }
+
+  /* ---------- greedy best-first: always expand the node closest (straight line) to the goal ---------- */
+  function greedyBestFirst(src, dst) {
+    const prev = {}, seen = new Set([src]), order = [], heap = new Heap();
+    heap.push(euclidKm(src, dst), src);
+    while (heap.size) {
+      const [, u] = heap.pop();
+      order.push({ node: u });
+      if (u === dst) break;
+      for (const { to } of adj[u]) if (!seen.has(to)) { seen.add(to); prev[to] = u; heap.push(euclidKm(to, dst), to); }
+    }
+    return { path: rebuild(prev, src, dst), order };
+  }
+
+  /* ---------- greedy "quietest next road", with backtracking out of dead ends ---------- */
+  function greedyQuietHop(src, dst, w) {
+    const visited = new Set([src]), stack = [src], order = [{ node: src }], dead = [];
+    const hopKey = (cur, h) => [rate(h.e, w), euclidKm(h.to, dst)];
+    while (stack.length) {
+      const u = stack[stack.length - 1];
+      if (u === dst) break;
+      const opts = adj[u].filter((h) => !visited.has(h.to)).sort((p, q) => { const a = hopKey(u, p), b = hopKey(u, q); return a[0] - b[0] || a[1] - b[1]; });
+      if (!opts.length) { dead.push(u); order.push({ node: u, dead: true }); stack.pop(); if (stack.length) order.push({ node: stack[stack.length - 1], back: true }); continue; }
+      visited.add(opts[0].to); stack.push(opts[0].to); order.push({ node: opts[0].to });
+    }
+    return { path: stack.slice(), order, dead };
+  }
+
+  /* ---------- divide & conquer: cut the map on a line, solve both halves, join at the best cut node ---------- */
+  function cutNodes(yLine) {
+    const s = new Set();
+    edges.forEach((e) => {
+      const a = nodeById[e.a], b = nodeById[e.b];
+      if (a.y >= yLine && b.y < yLine) s.add(a.id);
+      if (b.y >= yLine && a.y < yLine) s.add(b.id);
+    });
+    return [...s];
+  }
+  function divideConquer(src, dst, costFn, yLine = 650) {
+    const M = cutNodes(yLine);
+    const lo = dijkstra(src, null, costFn);              // full south-side table: src → everything
+    const hi = dijkstra(dst, null, costFn);              // dst → everything (graph is undirected)
+    const cands = M.map((m) => ({ m, south: lo.dist[m] ?? Infinity, north: hi.dist[m] ?? Infinity }))
+      .map((c) => ({ ...c, total: c.south + c.north })).sort((a, b) => a.total - b.total);
+    const best = cands[0];
+    const left = rebuild(lo.prev, src, best.m), right = rebuild(hi.prev, dst, best.m).reverse();
+    return { path: [...left, ...right.slice(1)], split: best.m, cands, cut: M, yLine, cost: best.total };
+  }
+
+  /* ---------- every simple route within a time budget (brute force) ---------- */
+  function enumerate(src, dst, maxMin, cap = 40000) {
+    const toDst = dijkstra(dst, null, (e) => e.min).dist; // lower bound for pruning
+    const out = [], path = [src], seen = new Set([src]);
+    let capped = false;
+    (function dfs(u, t) {
+      if (capped) return;
+      if (u === dst) { out.push(path.slice()); if (out.length >= cap) capped = true; return; }
+      for (const { to, e } of adj[u]) {
+        if (seen.has(to)) continue;
+        const nt = t + e.min;
+        if (nt + (toDst[to] ?? Infinity) > maxMin) continue;
+        seen.add(to); path.push(to);
+        dfs(to, nt);
+        path.pop(); seen.delete(to);
+      }
+    })(src, 0);
+    return { paths: out, capped };
+  }
+
+  // items: {min, calm}. Keep a route only if it is at least `minGain` calm points better than every quicker route kept so far.
+  function paretoFront(items, minGain = 2) {
+    const s = items.slice().sort((a, b) => a.min - b.min || b.calm - a.calm);
+    const front = []; let best = -Infinity;
+    for (const it of s) if (it.calm > best + minGain) { front.push(it); best = it.calm; }
+    return front;
+  }
+
+  return { nodes, nodeById, edges, adj, MOODS, W_TIME, W_NOISE, T_REF, KM_PER_PX,
+    rate, edgeCost, busiestCost, pathEdges, stats, euclidKm, dijkstra, astar, greedyBestFirst,
+    greedyQuietHop, divideConquer, cutNodes, enumerate, paretoFront };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+(() => {
+  'use strict';
+  const E = Engine;
+  const $ = (s, r = document) => r.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) {
+      if (k === 'style') n.setAttribute('style', attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const f1 = (v) => v.toFixed(1);
+  const f0 = (v) => Math.round(v).toString();
+  const sgn = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+  const NODE_COUNT = E.nodes.length;
+  const EDGE_COUNT = E.edges.length;
+  $('#nNodes').textContent = NODE_COUNT;
+  $('#nEdges').textContent = EDGE_COUNT;
+
+  /* ---------- labels ---------- */
+  const MOOD_INFO = {
+    peaceful: { title: 'Peaceful', desc: 'Minimise noise and stimulation.' },
+    solitude: { title: 'Solitude', desc: 'Prefer fewer people and less activity.' },
+    scenic: { title: 'Scenic', desc: 'Prioritise greenery and pleasant surroundings.' },
+    efficient: { title: 'Efficient', desc: 'Prioritise travel time while considering comfort.' },
+    custom: { title: 'Custom', desc: 'Your own balance of noise, crowds, speed and greenery.' },
+  };
+  const WEIGHT_UI = [['noise', 'Low noise'], ['crowd', 'Few crowds'], ['efficiency', 'Speed'], ['greenery', 'Greenery']];
+  const CORRIDOR = {
+    diag: 'Main diagonal (Google: 25 min route)', west: 'West loop (Google: 24 min, 22.4 km)', conn: 'Cross connector (Google: 24 min, 22.6 km)',
+    r522: 'Road 522, west', r65: 'Road 65', cross: 'Cross-town arterial', local: 'Residential streets', east: 'East arterials', r80: 'Road 80',
+  };
+  const CORRIDOR_SHORT = { diag: 'main diagonal', west: 'west loop', conn: 'cross connector', r522: 'Road 522', r65: 'Road 65', cross: 'cross-town arterial', local: 'residential streets', east: 'east arterials', r80: 'Road 80' };
+  const TRACED = new Set(['diag', 'west', 'conn']);
+  const CLASS_NAME = { exp: 'Expressway', art: 'Arterial', col: 'Collector', loc: 'Local street' };
+  const TRAF_NAME = { g: 'Moving freely', y: 'Moderate traffic', r: 'Heavy traffic' };
+  const ROAD_W = { exp: 4.8, art: 3.7, col: 2.9, loc: 2.2 };
+  const DISTRICTS = [
+    ['AN NARJIS', 360, 246], ['AN NAFAL', 318, 466], ['AL AQIQ', 150, 530], ['AS SULIMANIYAH', 470, 846], ['AL OLAYA', 368, 930],
+    ['AL QUDS', 706, 618], ['AL KHALEEJ', 936, 556], ['ISHBILIYAH', 930, 432], ['AL RABWAH', 790, 940], ['AL MALAZ', 596, 1068],
+    ['AL MUNSIYAH', 790, 262], ['KING SAUD UNIV.', 140, 786], ['AL SAFARAT', 118, 975],
+  ];
+  const HOSPITALS = [[768, 530, 'SMC hospital'], [508, 600, 'Hospital'], [256, 650, 'Dallah Hospital'], [365, 1013, 'Hospital'], [150, 390, 'Hospital']];
+  const RESTRICTED = [[455, 700], [540, 690], [600, 715], [690, 700], [715, 760], [735, 825], [640, 893], [600, 900], [570, 880], [500, 800], [455, 740]];
+  const VB = { x: 70, y: 215, w: 920, h: 880 };
+  const CUT_Y = 650;
+
+  /* ---------- colour helpers (read CSS tokens so both themes work) ---------- */
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const hex2rgb = (h) => { const s = h.replace('#', ''); const v = s.length === 3 ? s.split('').map((c) => c + c).join('') : s; return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16)); };
+  function ramp(prefix, t) {
+    t = Math.max(0, Math.min(1, t));
+    const stops = [0, 1, 2, 3, 4].map((i) => hex2rgb(css(prefix + '-' + i)));
+    const p = t * 4, i = Math.min(3, Math.floor(p)), f = p - i;
+    const c = stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  }
+
+  /* ---------- static computations ---------- */
+  const fast = E.dijkstra('S', 'D', (e) => e.min);
+  const short = E.dijkstra('S', 'D', (e) => e.km);
+  const quietest = E.dijkstra('S', 'D', (e) => E.edgeCost(e, E.W_NOISE));
+  const gGoal = E.greedyBestFirst('S', 'D');
+  const BUDGET = 2.3;
+  const enumRes = E.enumerate('S', 'D', fast.cost * BUDGET);
+  const items = enumRes.paths.map((p) => ({ path: p, key: p.join('>'), ...E.stats(p) }));
+  const front = E.paretoFront(items);
+  const busiest = items.reduce((a, b) => (b.busy > a.busy ? b : a), items[0]);
+  const FAST_STATS = E.stats(fast.path);
+  const GOOGLE = [
+    { name: 'Selected route', g: [25, 20.6], path: ['S', 'A1', 'A2', 'A3', 'A4', 'A5', 'A5c', 'A6', 'A7', 'A8', 'A9', 'D'] },
+    { name: 'West loop', g: [24, 22.4], path: ['S', 'W0', 'X', 'W1', 'W2', 'W3', 'W4', 'W5', 'A7', 'A8', 'A9', 'D'] },
+    { name: 'Connector', g: [24, 22.6], path: ['S', 'W0', 'X', 'W1', 'W2', 'A4', 'A5', 'A5c', 'A6', 'A7', 'A8', 'A9', 'D'] },
+  ];
+
+  /* ---------- state ---------- */
+  const state = {
+    mood: 'peaceful',
+    w: { ...E.MOODS.peaceful },
+    visible: new Set(['fastest', 'peaceful', 'busiest']),
+    layer: 'traffic',
+    hover: null,
+    exp: { on: false, alg: 'dijkstra', step: 0, timer: null },
+    pick: null, // null = follow the mood route
+  };
+  let DYN = null, ROUTES = null, TRACE = null;
+
+  const normWeights = (w) => {
+    const s = w.noise + w.crowd + w.efficiency + w.greenery;
+    if (s <= 0) return { noise: 0, crowd: 0, efficiency: 1, greenery: 0 };
+    return { noise: w.noise / s, crowd: w.crowd / s, efficiency: w.efficiency / s, greenery: w.greenery / s };
+  };
+  const pathCost = (path, costFn) => E.pathEdges(path).reduce((s, e) => s + costFn(e), 0);
+
+  function compute() {
+    const w = normWeights(state.w);
+    const cost = (e) => E.edgeCost(e, w);
+    const peace = E.dijkstra('S', 'D', cost);
+    const hop = E.greedyQuietHop('S', 'D', w);
+    DYN = { w, cost, peace, hop };
+    const peaceName = MOOD_INFO[state.mood].title + ' route';
+    const defs = [
+      { id: 'fastest', name: 'Fastest', method: 'Dijkstra on travel time', color: 'var(--c-fast)', dash: '', path: fast.path },
+      { id: 'shortest', name: 'Shortest distance', method: 'Dijkstra on kilometres', color: 'var(--c-short)', dash: '10 6', path: short.path },
+      { id: 'peaceful', name: peaceName, method: 'Dijkstra on your mood cost', color: 'var(--c-peace)', dash: '', path: peace.path, hero: true },
+      { id: 'quietest', name: 'Quietest possible', method: 'Dijkstra on noise exposure', color: 'var(--c-quiet)', dash: '2 6', path: quietest.path },
+      { id: 'busiest', name: 'Busiest', method: 'Brute force over every route', color: 'var(--c-busy)', dash: '', path: busiest.path },
+      { id: 'greedygoal', name: 'Greedy: head for the goal', method: 'Greedy best-first search', color: 'var(--c-gg)', dash: '12 5 2 5', path: gGoal.path },
+      { id: 'greedyhop', name: 'Greedy: quietest next road', method: 'Greedy with backtracking', color: 'var(--c-gh)', dash: '3 6', path: hop.path },
+    ];
+    ROUTES = defs.map((r, i) => ({ ...r, idx: i, stats: E.stats(r.path), key: r.path.join('>') }));
+    TRACE = buildTrace(state.exp.alg);
+  }
+
+  function buildTrace(alg) {
+    const d = DYN;
+    if (alg === 'dijkstra' || alg === 'astar') {
+      const r = alg === 'dijkstra' ? E.dijkstra('S', 'D', d.cost) : E.astar('S', 'D', d.cost);
+      return { alg, order: r.order.map((o) => ({ node: o.node, note: `cost so far ${o.cost.toFixed(2)}` })), path: r.path, cost: r.cost, examined: r.order.length };
+    }
+    if (alg === 'greedygoal') {
+      const r = E.greedyBestFirst('S', 'D');
+      return { alg, order: r.order.map((o) => ({ node: o.node, note: `${f1(E.euclidKm(o.node, 'D'))} km from the goal in a straight line` })), path: r.path, cost: pathCost(r.path, d.cost), examined: r.order.length };
+    }
+    if (alg === 'greedyhop') {
+      const r = d.hop;
+      return {
+        alg,
+        order: r.order.map((o) => ({ node: o.node, dead: o.dead, back: o.back, note: o.dead ? 'dead end, backing out' : o.back ? 'backed out to here' : 'took the quietest unvisited road' })),
+        path: r.path, cost: pathCost(r.path, d.cost), examined: new Set(r.order.map((o) => o.node)).size, dead: r.dead,
+      };
+    }
+    const r = E.divideConquer('S', 'D', d.cost, CUT_Y);
+    return { alg, dc: r, order: [], path: r.path, cost: r.cost, examined: NODE_COUNT * 2 };
+  }
+
+  /* ---------- geometry helpers ---------- */
+  function polylineFor(path) {
+    const pts = [];
+    for (let k = 1; k < path.length; k++) {
+      const u = path[k - 1], v = path[k];
+      const h = E.adj[u].find((x) => x.to === v);
+      let seg = h.e.pts.map((p) => p.slice());
+      if (h.e.a !== u) seg = seg.reverse();
+      if (k > 1) seg = seg.slice(1);
+      pts.push(...seg);
+    }
+    return pts;
+  }
+  const ptsD = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  function offsetSegs(pts, off) {
+    const out = [];
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+      const nx = -dy / L, ny = dx / L;
+      out.push([x0 + nx * off, y0 + ny * off], [x1 + nx * off, y1 + ny * off]);
+    }
+    return out;
+  }
+  function routeD(path, myIdx, usage, gap) {
+    const all = [];
+    for (let k = 1; k < path.length; k++) {
+      const u = path[k - 1], v = path[k];
+      const e = E.adj[u].find((x) => x.to === v).e;
+      const list = usage.get(e.i);
+      const pos = list.indexOf(myIdx);
+      const off = (pos - (list.length - 1) / 2) * gap;
+      let seg = offsetSegs(e.pts, off);
+      if (e.a !== u) seg = seg.reverse();
+      all.push(...seg);
+    }
+    return ptsD(all);
+  }
+
+  /* ---------- map ---------- */
+  const mapSvg = $('#map');
+  const tip = $('#tip');
+  let routeEls = {};
+
+  function roadColor(e, layer) {
+    if (layer === 'traffic') return css('--tr-' + e.traf);
+    if (layer === 'noise') return ramp('--ramp', (e.noise - 15) / 80);
+    if (layer === 'busy') return ramp('--ramp', (e.busy - 10) / 85);
+    return ramp('--gr', e.green / 75);
+  }
+
+  function edgeTipHtml(e) {
+    const spd = (e.km / e.min) * 60;
+    return `<b>${CORRIDOR[e.corridor]}</b><br>${CLASS_NAME[e.cls]} · ${TRAF_NAME[e.traf]}<br>` +
+      `${f1(e.km)} km · ${f1(e.min)} min · ${f0(spd)} km/h<br>` +
+      `Noise ${f0(e.noise)} · Crowding ${f0(e.busy)} · Greenery ${f0(e.green)}` +
+      (e.hosp ? '<br>Hospital on this road' : '') +
+      `<br><span class="dim">${TRACED.has(e.corridor) ? 'Traced from Google’s routes' : 'Inferred from road type'}</span>`;
+  }
+  function showTip(html, evt, wrap) {
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const r = wrap.getBoundingClientRect();
+    let x = evt.clientX - r.left + 14, y = evt.clientY - r.top + 14;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > r.width - 4) x = evt.clientX - r.left - w - 14;
+    if (y + h > r.height - 4) y = evt.clientY - r.top - h - 14;
+    tip.style.left = Math.max(4, x) + 'px';
+    tip.style.top = Math.max(4, y) + 'px';
+  }
+
+  function drawBase(svg, k, mini) {
+    const u = (px) => px / k;
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+    const uid = mini ? 'm' : 'M';
+    const defs = svgEl('defs', {}, svg);
+    const pat = svgEl('pattern', { id: 'hatch' + uid, width: u(7), height: u(7), patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    svgEl('line', { x1: 0, y1: 0, x2: 0, y2: u(7), style: `stroke:var(--map-hatch);stroke-width:${u(1.6)}` }, pat);
+    svgEl('rect', { x: VB.x, y: VB.y, width: VB.w, height: VB.h, style: 'fill:var(--map-bg)' }, svg);
+
+    // restricted area (the lock icon on the Google map)
+    svgEl('polygon', { points: RESTRICTED.map((p) => p.join(',')).join(' '), style: `fill:url(#hatch${uid});stroke:var(--map-hatch);stroke-width:1;stroke-dasharray:4 3`, 'vector-effect': 'non-scaling-stroke' }, svg);
+    // airport road, drawn for context only
+    svgEl('path', { d: 'M612 215 L598 234 L572 256 L545 296 L529 334 L530 365', style: 'fill:none;stroke:var(--map-ctx);stroke-width:5;stroke-linecap:round', 'vector-effect': 'non-scaling-stroke' }, svg);
+
+    // roads, small classes first
+    const order = { loc: 0, col: 1, art: 2, exp: 3 };
+    const sorted = E.edges.slice().sort((a, b) => order[a.cls] - order[b.cls]);
+    const roads = svgEl('g', {}, svg);
+    sorted.forEach((e) => {
+      const d = ptsD(e.pts);
+      const w = mini ? ROAD_W[e.cls] * 0.7 : ROAD_W[e.cls];
+      svgEl('path', { d, style: `fill:none;stroke:var(--map-bg);stroke-width:${w + 2.4};stroke-linecap:round;stroke-linejoin:round`, 'vector-effect': 'non-scaling-stroke' }, roads);
+      svgEl('path', { d, style: `fill:none;stroke:${mini ? 'var(--line-2)' : roadColor(e, state.layer)};stroke-opacity:${mini ? 1 : 0.85};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round`, 'vector-effect': 'non-scaling-stroke' }, roads);
+    });
+    if (!mini && k > 0.55) {
+      const lab = svgEl('g', { class: 'districts' }, svg);
+      DISTRICTS.forEach(([t, x, y]) => {
+        const tx = svgEl('text', { x, y, 'text-anchor': 'middle', 'font-size': u(9.5), 'letter-spacing': u(1), style: 'fill:var(--map-label);font-weight:600', class: 'halo' }, lab);
+        tx.style.strokeWidth = u(3) + 'px';
+        tx.textContent = t;
+      });
+      const rt = svgEl('text', { x: 598, y: 806, 'text-anchor': 'middle', 'font-size': u(9.5), 'letter-spacing': u(1), style: 'fill:var(--map-label);font-weight:600' }, svg);
+      rt.textContent = 'RESTRICTED AREA';
+      const lk = svgEl('g', { transform: `translate(598 835) scale(${u(1.5)})`, style: 'fill:none;stroke:var(--map-label);stroke-width:1.4' }, svg);
+      svgEl('rect', { x: -5, y: -2, width: 10, height: 8, rx: 1.5, style: 'fill:var(--map-label);stroke:none' }, lk);
+      svgEl('path', { d: 'M-3 -2 v-2.4 a3 3 0 0 1 6 0 v2.4' }, lk);
+    }
+
+    return { u, uid };
+  }
+
+  function drawEnds(svg, k, mini) {
+    const u = (px) => px / k;
+    if (!mini) {
+      HOSPITALS.forEach(([x, y, name]) => {
+        const g = svgEl('g', { transform: `translate(${x} ${y})` }, svg);
+        svgEl('circle', { r: u(8), style: 'fill:var(--tr-r);stroke:var(--map-bg);stroke-width:1.5', 'vector-effect': 'non-scaling-stroke' }, g);
+        const t = svgEl('text', { 'text-anchor': 'middle', y: u(3.4), 'font-size': u(9.5), style: 'fill:#fff;font-weight:700' }, g);
+        t.textContent = 'H';
+        svgEl('title', {}, g).textContent = name;
+      });
+      E.nodes.forEach((n) => {
+        if (n.id === 'S' || n.id === 'D') return;
+        svgEl('circle', { cx: n.x, cy: n.y, r: u(2.8), style: 'fill:var(--surface);stroke:var(--ink-3);stroke-width:1', 'vector-effect': 'non-scaling-stroke' }, svg);
+      });
+    }
+    const S = E.nodeById.S, D = E.nodeById.D;
+    svgEl('circle', { cx: S.x, cy: S.y, r: u(mini ? 6 : 8), style: 'fill:var(--ink);stroke:var(--surface);stroke-width:2.5', 'vector-effect': 'non-scaling-stroke' }, svg);
+    const pin = svgEl('g', { transform: `translate(${D.x} ${D.y}) scale(${u(mini ? 0.8 : 1)})` }, svg);
+    svgEl('path', { d: 'M0 0 C-5 -8 -9 -12 -9 -17 A9 9 0 1 1 9 -17 C9 -12 5 -8 0 0 Z', style: 'fill:var(--ink);stroke:var(--surface);stroke-width:1.6' }, pin);
+    svgEl('circle', { cx: 0, cy: -17, r: 3.2, style: 'fill:var(--surface)' }, pin);
+    if (!mini) {
+      const a = svgEl('text', { x: S.x + u(13), y: S.y + u(4), 'font-size': u(12), style: 'fill:var(--ink);font-weight:700', class: 'halo' }, svg);
+      a.style.strokeWidth = u(3.5) + 'px'; a.textContent = 'Riyadh Zoo';
+      const b = svgEl('text', { x: D.x - u(14), y: D.y - u(10), 'text-anchor': 'end', 'font-size': u(12), style: 'fill:var(--ink);font-weight:700', class: 'halo' }, svg);
+      b.style.strokeWidth = u(3.5) + 'px'; b.textContent = 'Escape Game pin';
+    }
+  }
+
+  function renderMap() {
+    const width = mapSvg.clientWidth || VB.w;
+    const k = width / VB.w;
+    const { u } = drawBase(mapSvg, k, false);
+    routeEls = {};
+
+    // routes
+    const vis = ROUTES.filter((r) => state.visible.has(r.id));
+    const usage = new Map();
+    vis.forEach((r) => E.pathEdges(r.path).forEach((e) => { if (!usage.has(e.i)) usage.set(e.i, []); usage.get(e.i).push(r.idx); }));
+    usage.forEach((l) => l.sort((a, b) => a - b));
+    const gap = u(5.2);
+    const rg = svgEl('g', { id: 'routeLayer', style: state.exp.on ? 'opacity:.4' : '' }, mapSvg);
+    const ds = {};
+    vis.forEach((r) => { ds[r.id] = routeD(r.path, r.idx, usage, gap); });
+    const cas = {};
+    vis.forEach((r) => {
+      cas[r.id] = svgEl('path', { d: ds[r.id], style: `fill:none;stroke:var(--map-bg);stroke-width:${r.hero ? 8.6 : 7.4};stroke-linecap:round;stroke-linejoin:round`, 'vector-effect': 'non-scaling-stroke' }, rg);
+    });
+    vis.forEach((r) => {
+      const dashed = !!r.dash;
+      const ln = svgEl('path', {
+        d: ds[r.id], style: `fill:none;stroke:${r.color};stroke-width:${r.hero ? 5.4 : 4.4};stroke-linecap:${dashed ? 'butt' : 'round'};stroke-linejoin:round`,
+        'stroke-dasharray': r.dash, 'vector-effect': 'non-scaling-stroke',
+      }, rg);
+      routeEls[r.id] = [cas[r.id], ln];
+    });
+
+    if (state.exp.on) drawExplorer(mapSvg, k);
+    drawEnds(mapSvg, k, false);
+
+    // hover targets for road tooltips
+    const hit = svgEl('g', {}, mapSvg);
+    const wrap = $('#mapWrap');
+    E.edges.forEach((e) => {
+      const p = svgEl('path', { d: ptsD(e.pts), style: 'fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke', 'vector-effect': 'non-scaling-stroke' }, hit);
+      const show = (evt) => showTip(edgeTipHtml(e), evt, wrap);
+      p.addEventListener('pointermove', show);
+      p.addEventListener('pointerdown', show);
+      p.addEventListener('pointerleave', () => { tip.hidden = true; });
+    });
+    applyHover();
+  }
+
+  function applyHover() {
+    const h = state.hover;
+    for (const id in routeEls) {
+      const dim = h && h !== id;
+      routeEls[id].forEach((n) => { n.style.opacity = dim ? '0.22' : '1'; });
+    }
+  }
+
+  /* ---------- explorer overlay ---------- */
+  function drawExplorer(svg, k) {
+    const u = (px) => px / k;
+    const t = TRACE;
+    const g = svgEl('g', { id: 'explorerLayer' }, svg);
+    const label = (id, x, y, anchor) => {
+      const tx = svgEl('text', { x, y, 'text-anchor': anchor || 'start', 'font-size': u(11), style: 'fill:var(--ink);font-weight:700', class: 'halo' }, g);
+      tx.style.strokeWidth = u(3.5) + 'px'; tx.textContent = id;
+    };
+    const casedPath = (d, color, w, dash) => {
+      svgEl('path', { d, style: `fill:none;stroke:var(--surface);stroke-width:${w + 3.5};stroke-linecap:round;stroke-linejoin:round`, 'vector-effect': 'non-scaling-stroke' }, g);
+      svgEl('path', { d, 'stroke-dasharray': dash || '', style: `fill:none;stroke:${color};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round`, 'vector-effect': 'non-scaling-stroke' }, g);
+    };
+    if (t.alg === 'dc') {
+      const r = t.dc;
+      svgEl('line', { x1: VB.x, x2: VB.x + VB.w, y1: r.yLine, y2: r.yLine, style: 'stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:7 5', 'vector-effect': 'non-scaling-stroke' }, g);
+      const cl = svgEl('text', { x: VB.x + VB.w - u(8), y: r.yLine - u(7), 'text-anchor': 'end', 'font-size': u(10.5), 'letter-spacing': u(1), style: 'fill:var(--ink-2);font-weight:700', class: 'halo' }, g);
+      cl.style.strokeWidth = u(3.5) + 'px'; cl.textContent = 'THE CUT';
+      const left = r.path.slice(0, r.path.indexOf(r.split) + 1), right = r.path.slice(r.path.indexOf(r.split));
+      casedPath(ptsD(polylineFor(left)), 'var(--sand-ink)', 5);
+      casedPath(ptsD(polylineFor(right)), 'var(--accent)', 5);
+      r.cut.forEach((id) => {
+        const n = E.nodeById[id];
+        svgEl('circle', { cx: n.x, cy: n.y, r: u(id === r.split ? 10 : 8), style: `fill:${id === r.split ? 'var(--ink)' : 'var(--surface)'};stroke:var(--ink);stroke-width:2`, 'vector-effect': 'non-scaling-stroke' }, g);
+        label(id, n.x + u(12), n.y - u(9));
+      });
+      return;
+    }
+    const shown = t.order.slice(0, state.exp.step);
+    const n = Math.max(1, t.order.length - 1);
+    if (t.alg === 'greedyhop' && shown.length > 1) {
+      const seq = shown.map((o) => o.node);
+      const pts = polylineFor(seq.filter((id, i) => i === 0 || id !== seq[i - 1]));
+      svgEl('path', { d: ptsD(pts), 'stroke-dasharray': '5 4', style: 'fill:none;stroke:var(--c-gh);stroke-width:2.2;stroke-linejoin:round', 'vector-effect': 'non-scaling-stroke' }, g);
+    }
+    if (state.exp.step >= t.order.length) casedPath(ptsD(polylineFor(t.path)), 'var(--ink)', 4.2);
+    shown.forEach((o, i) => {
+      const nd = E.nodeById[o.node];
+      const cur = i === shown.length - 1;
+      svgEl('circle', {
+        cx: nd.x, cy: nd.y, r: u(cur ? 9 : 6.5),
+        style: `fill:${o.dead ? 'var(--bad)' : ramp('--ex', i / n)};stroke:${cur ? 'var(--ink)' : 'var(--surface)'};stroke-width:${cur ? 2.4 : 1.6}`, 'vector-effect': 'non-scaling-stroke',
+      }, g);
+    });
+    if (shown.length) {
+      const nd = E.nodeById[shown[shown.length - 1].node];
+      label(`#${shown.length} ${nd.id}`, nd.x + u(13), nd.y - u(10));
+    }
+  }
+
+  /* ---------- legend ---------- */
+  function renderLegend() {
+    const L = state.layer;
+    let h = '';
+    if (L === 'traffic') {
+      h += '<span class="it"><i class="sw" style="background:var(--tr-g)"></i>Moving freely</span><span class="it"><i class="sw" style="background:var(--tr-y)"></i>Moderate</span><span class="it"><i class="sw" style="background:var(--tr-r)"></i>Heavy</span>';
+    } else {
+      const p = L === 'green' ? '--gr' : '--ramp';
+      const nm = { noise: 'Noise', busy: 'Crowding', green: 'Greenery' }[L];
+      h += `<span class="it">${nm}: low<i class="ramp" style="background:linear-gradient(90deg,var(${p}-0),var(${p}-1),var(${p}-2),var(${p}-3),var(${p}-4))"></i>high</span>`;
+    }
+    h += '<span class="it"><i class="hatch"></i>Restricted area</span><span class="it"><i class="hosp">H</i>Hospital</span><span class="it">Thicker line = bigger road. Hover a road for its numbers.</span>';
+    $('#mapLegend').innerHTML = h;
+  }
+
+  /* ---------- mood + sliders ---------- */
+  function renderMood() {
+    const chips = $('#moodChips');
+    chips.innerHTML = ['peaceful', 'solitude', 'scenic', 'efficient'].map((m) => `<button type="button" class="chip" data-mood="${m}" aria-pressed="${state.mood === m}">${MOOD_INFO[m].title}</button>`).join('');
+    $('#moodDesc').textContent = MOOD_INFO[state.mood].desc + (state.mood === 'custom' ? '' : '');
+    const total = state.w.noise + state.w.crowd + state.w.efficiency + state.w.greenery || 1;
+    WEIGHT_UI.forEach(([key]) => {
+      const out = $('#o-' + key), inp = $('#w-' + key);
+      if (out) out.textContent = Math.round((state.w[key] / total) * 100) + '%';
+      if (inp && document.activeElement !== inp) inp.value = Math.round(state.w[key] * 100);
+    });
+  }
+  function buildSliders() {
+    $('#sliders').innerHTML = WEIGHT_UI.map(([key, label]) =>
+      `<div class="srow"><label for="w-${key}">${label}</label><output id="o-${key}" for="w-${key}"></output><input type="range" id="w-${key}" min="0" max="100" step="5" value="${Math.round(state.w[key] * 100)}"></div>`).join('');
+    WEIGHT_UI.forEach(([key]) => {
+      $('#w-' + key).addEventListener('input', (ev) => {
+        state.w[key] = +ev.target.value / 100;
+        state.mood = 'custom';
+        $('#moodDesc').textContent = MOOD_INFO.custom.desc;
+        refresh();
+      });
+    });
+  }
+
+  /* ---------- routes list + verdict ---------- */
+  const dashStyle = (d) => (!d ? 'solid' : d.startsWith('2') || d.startsWith('3') ? 'dotted' : 'dashed');
+  function renderRoutes() {
+    const peace = ROUTES.find((r) => r.id === 'peaceful');
+    const dNoise = (1 - peace.stats.noise / FAST_STATS.noise) * 100;
+    const dBusy = (1 - peace.stats.busy / FAST_STATS.busy) * 100;
+    const extra = peace.stats.min - FAST_STATS.min;
+    $('#verdict').innerHTML = peace.key === ROUTES[0].key
+      ? `<strong>${peace.name}</strong> is the fastest route here: for these weights no quieter option is worth the extra time.`
+      : `<strong>${peace.name}</strong>: ${f1(peace.stats.min)} min, <strong>${f1(extra)} min</strong> longer than the fastest, with <span class="good">${f0(dNoise)}% less noise</span> and <span class="good">${f0(dBusy)}% less crowding</span>.`;
+    $('#rlist').innerHTML = ROUTES.map((r) => {
+      const twin = ROUTES.find((o) => o.idx < r.idx && o.key === r.key);
+      return `<li><label class="rrow${state.hover === r.id ? ' hl' : ''}" data-id="${r.id}">
+        <input type="checkbox" data-id="${r.id}" ${state.visible.has(r.id) ? 'checked' : ''} aria-label="Show ${r.name} on the map">
+        <span class="nm"><span class="line" style="border-top-color:${r.color};border-top-style:${dashStyle(r.dash)}"></span>${r.name}</span>
+        <span class="st"><b class="num">${f1(r.stats.min)} min</b><br><span class="num">${f1(r.stats.km)} km</span></span>
+        <span class="mt">${r.method}${twin ? ` <span class="same">· same road as ${twin.name}</span>` : ''}</span>
+        <span class="calm">Calm <span class="bar"><i style="width:${Math.max(2, r.stats.calm)}%"></i></span><span class="num">${f0(r.stats.calm)}</span></span>
+      </label></li>`;
+    }).join('');
+  }
+
+  /* ---------- explorer card ---------- */
+  const IDEAS = {
+    dijkstra: 'Always settle the cheapest junction not yet settled. When the destination is settled, the route is proven best for the current weights.',
+    astar: 'Dijkstra with a compass. Junctions that point toward the goal are tried first, using a straight-line estimate that never overshoots. Same answer, fewer junctions.',
+    greedygoal: 'Always step to the known junction that is closest to the goal as the crow flies. It is fast and it never looks at noise, so it follows the straight road.',
+    greedyhop: 'At each junction take the road that feels quietest, never revisit a junction, and back out of dead ends. It chases the next quiet road and ignores total length.',
+    dc: 'Cut the map along a line, find the best way from the start to each cut junction and from each cut junction to the destination, then join at the cheapest one.',
+  };
+  function renderExplorer() {
+    const t = TRACE, ex = state.exp;
+    $('#expOn').checked = ex.on;
+    document.querySelectorAll('#expTabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.alg === ex.alg)));
+    $('#expIdea').textContent = IDEAS[ex.alg];
+    const isDC = ex.alg === 'dc';
+    const slider = $('#expStep');
+    slider.disabled = isDC; $('#expPlay').disabled = isDC;
+    slider.max = String(Math.max(1, t.order.length));
+    slider.value = String(ex.step);
+    $('#expPlay').textContent = ex.timer ? 'Pause' : 'Play';
+    if (isDC) $('#expLbl').textContent = 'Both halves are solved in full, then joined at the cheapest cut junction.';
+    else if (ex.step === 0) $('#expLbl').textContent = 'Press Play or drag the slider to watch the search.';
+    else { const o = t.order[ex.step - 1]; $('#expLbl').textContent = `Step ${ex.step} of ${t.order.length}: junction ${o.node}, ${o.note}.`; }
+
+    const st = E.stats(t.path);
+    const best = DYN.peace.cost;
+    const worse = (t.cost / best - 1) * 100;
+    const optimal = worse < 0.01;
+    const exam = isDC ? `${t.examined} <small>(2 sweeps of ${NODE_COUNT})</small>` : `${t.examined} <small>of ${NODE_COUNT}</small>`;
+    $('#expStats').innerHTML =
+      `<div><dt>Junctions examined</dt><dd class="num">${exam}</dd></div>` +
+      `<div><dt>Route found</dt><dd class="num">${f1(st.min)} min <small>${f1(st.km)} km</small></dd></div>` +
+      `<div><dt>Cost vs best</dt><dd class="${optimal ? 'ok' : 'worse'}">${optimal ? 'Best possible' : '+' + f0(worse) + '% worse'}</dd></div>` +
+      `<div><dt>Calm index</dt><dd class="num">${f0(st.calm)}</dd></div>`;
+
+    let extra = '';
+    if (isDC) {
+      const r = t.dc;
+      extra = `<div class="tbl-wrap"><table><thead><tr><th>Cut junction</th><th class="r">Start → cut</th><th class="r">Cut → goal</th><th class="r">Total cost</th></tr></thead><tbody>` +
+        r.cands.map((c, i) => `<tr class="${i === 0 ? 'best' : ''}"><td>${c.m}${i === 0 ? ' (best split)' : ''}</td><td class="r">${isFinite(c.south) ? c.south.toFixed(3) : '–'}</td><td class="r">${isFinite(c.north) ? c.north.toFixed(3) : '–'}</td><td class="r">${isFinite(c.total) ? c.total.toFixed(3) : '–'}</td></tr>`).join('') +
+        `</tbody></table></div><p class="hint" style="margin-top:8px">The cut line at y = ${r.yLine} separates start from goal, so every route must cross it at one of these junctions. Picking the cheapest total gives the same route Dijkstra finds, and the two halves can be solved, stored and reused independently.</p>`;
+    } else if (ex.alg === 'greedyhop') {
+      extra = `<p class="hint" style="margin-top:12px">Dashed line: the walk it took. ${t.dead.length ? `It hit ${t.dead.length} dead end${t.dead.length > 1 ? 's' : ''} and had to back out.` : 'No dead end this time, but it still takes the long way round.'}</p>`;
+    }
+    $('#expExtra').innerHTML = extra;
+  }
+
+  function stopTimer() { if (state.exp.timer) { clearInterval(state.exp.timer); state.exp.timer = null; } }
+  function setAlg(alg) {
+    stopTimer();
+    state.exp.alg = alg;
+    TRACE = buildTrace(alg);
+    state.exp.step = TRACE.order.length;
+    state.exp.on = true;
+    renderExplorer(); renderMap();
+  }
+
+  /* ---------- scatter ---------- */
+  const scatterHost = $('#scatter');
+  let scatterHit = [];
+  let scatterTip = null;
+  function renderScatter() {
+    const W = Math.max(300, scatterHost.clientWidth || 640);
+    const H = Math.round(Math.min(400, Math.max(290, W * 0.6)));
+    const m = { l: 44, r: 14, t: 14, b: 44 };
+    const allT = items.map((i) => i.min).concat(ROUTES.map((r) => r.stats.min));
+    const tMin = Math.floor(Math.min(...allT) / 5) * 5 - 0, tMax = Math.ceil(Math.max(...allT) / 5) * 5;
+    const yMin = 20, yMax = 80;
+    const X = (t) => m.l + ((t - tMin) / (tMax - tMin)) * (W - m.l - m.r);
+    const Y = (c) => H - m.b - ((c - yMin) / (yMax - yMin)) * (H - m.t - m.b);
+    scatterHost.replaceChildren();
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Scatter plot of every possible route: travel time against calm index. The upper-left edge shows the best trade-offs.' }, scatterHost);
+    for (let c = yMin; c <= yMax; c += 10) {
+      svgEl('line', { x1: m.l, x2: W - m.r, y1: Y(c), y2: Y(c), style: 'stroke:var(--line);stroke-width:1' }, svg);
+      const t = svgEl('text', { x: m.l - 8, y: Y(c) + 4, 'text-anchor': 'end', 'font-size': 11, style: 'fill:var(--ink-3)' }, svg); t.textContent = c;
+    }
+    for (let t0 = tMin; t0 <= tMax; t0 += 5) {
+      svgEl('line', { x1: X(t0), x2: X(t0), y1: m.t, y2: H - m.b, style: 'stroke:var(--line);stroke-width:1;stroke-opacity:.55' }, svg);
+      const t = svgEl('text', { x: X(t0), y: H - m.b + 17, 'text-anchor': 'middle', 'font-size': 11, style: 'fill:var(--ink-3)' }, svg); t.textContent = t0;
+    }
+    const xt = svgEl('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--ink-2);font-weight:500' }, svg); xt.textContent = 'Travel time (minutes)';
+    const yt = svgEl('text', { x: 0, y: 0, transform: `translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--ink-2);font-weight:500' }, svg); yt.textContent = 'Calm index (higher is calmer)';
+
+    items.forEach((it) => svgEl('circle', { cx: X(it.min), cy: Y(it.calm), r: 3.4, style: 'fill:var(--ink-3);fill-opacity:.38' }, svg));
+    svgEl('path', { d: front.map((p, i) => (i ? 'L' : 'M') + X(p.min).toFixed(1) + ' ' + Y(p.calm).toFixed(1)).join(' '), style: 'fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:5 4' }, svg);
+    front.forEach((p) => svgEl('circle', { cx: X(p.min), cy: Y(p.calm), r: 6, style: 'fill:var(--surface);stroke:var(--ink);stroke-width:2' }, svg));
+
+    const pickKey = currentPick().key;
+    const named = ROUTES.slice().sort((a, b) => (a.id === 'peaceful') - (b.id === 'peaceful'));
+    const groups = new Map();
+    named.forEach((r) => { const kk = f1(r.stats.min) + '|' + f1(r.stats.calm); if (!groups.has(kk)) groups.set(kk, []); groups.get(kk).push(r); });
+    groups.forEach((rs) => {
+      const r = rs[rs.length - 1];
+      svgEl('circle', { cx: X(r.stats.min), cy: Y(r.stats.calm), r: 7.5, style: `fill:${r.color};stroke:var(--surface);stroke-width:2.5` }, svg);
+    });
+    const lab = { fastest: 'Fastest', peaceful: null, quietest: 'Quietest', busiest: 'Busiest' };
+    ROUTES.forEach((r) => {
+      let txt = lab[r.id];
+      if (r.id === 'peaceful') txt = r.name;
+      if (!txt) return;
+      const x = X(r.stats.min), y = Y(r.stats.calm);
+      const right = x < W * 0.62;
+      const t = svgEl('text', { x: x + (right ? 12 : -12), y: y - 10, 'text-anchor': right ? 'start' : 'end', 'font-size': 12, style: 'fill:var(--ink);font-weight:600', class: 'halo' }, svg);
+      t.style.stroke = 'var(--surface)'; t.style.strokeWidth = '3.5px'; t.textContent = txt;
+    });
+    const sel = [...items, ...ROUTES.map((r) => ({ ...r.stats, path: r.path, key: r.key }))].find((i) => i.key === pickKey);
+    if (sel) svgEl('circle', { cx: X(sel.min), cy: Y(sel.calm), r: 12, style: 'fill:none;stroke:var(--ink);stroke-width:2.2' }, svg);
+    const hoverRing = svgEl('circle', { r: 10, cx: 0, cy: 0, style: 'fill:none;stroke:var(--accent);stroke-width:2;display:none' }, svg);
+
+    scatterHit = [...ROUTES.map((r) => ({ x: X(r.stats.min), y: Y(r.stats.calm), data: { ...r.stats, path: r.path, key: r.key, label: r.name } })),
+      ...front.map((p) => ({ x: X(p.min), y: Y(p.calm), data: p })), ...items.map((p) => ({ x: X(p.min), y: Y(p.calm), data: p }))];
+    if (!scatterTip) { scatterTip = document.createElement('div'); scatterTip.className = 'tip'; scatterTip.hidden = true; }
+    scatterHost.appendChild(scatterTip);
+    const nearest = (evt) => {
+      const r = svg.getBoundingClientRect(); const sx = W / r.width;
+      const px = (evt.clientX - r.left) * sx, py = (evt.clientY - r.top) * sx;
+      let best = null, bd = 18 * 18;
+      scatterHit.forEach((h) => { const d = (h.x - px) ** 2 + (h.y - py) ** 2; if (d < bd) { bd = d; best = h; } });
+      return best;
+    };
+    svg.addEventListener('pointermove', (evt) => {
+      const h = nearest(evt);
+      if (!h) { scatterTip.hidden = true; hoverRing.style.display = 'none'; return; }
+      hoverRing.style.display = ''; hoverRing.setAttribute('cx', h.x); hoverRing.setAttribute('cy', h.y);
+      const d = h.data;
+      scatterTip.innerHTML = `${d.label ? `<b>${d.label}</b><br>` : ''}${f1(d.min)} min (${sgn(d.min - FAST_STATS.min)}) · ${f1(d.km)} km<br>Calm ${f0(d.calm)} · noise ${f0(d.noise)} · crowding ${f0(d.busy)}<br><span class="dim">Click to show this route</span>`;
+      scatterTip.hidden = false;
+      const hr = scatterHost.getBoundingClientRect();
+      let tx = evt.clientX - hr.left + 14, ty = evt.clientY - hr.top + 14;
+      if (tx + scatterTip.offsetWidth > hr.width) tx = evt.clientX - hr.left - scatterTip.offsetWidth - 14;
+      scatterTip.style.left = Math.max(0, tx) + 'px'; scatterTip.style.top = ty + 'px';
+    });
+    svg.addEventListener('pointerleave', () => { scatterTip.hidden = true; hoverRing.style.display = 'none'; });
+    svg.addEventListener('click', (evt) => { const h = nearest(evt); if (h) { state.pick = { key: h.data.key, path: h.data.path }; renderPick(); renderScatter(); } });
+
+    const leg = ROUTES.map((r) => `<span class="it"><i class="dot" style="background:${r.color}"></i>${r.name}</span>`).join('') +
+      '<span class="it"><i class="dot" style="background:var(--ink-3);opacity:.45"></i>Other routes</span><span class="it"><i class="dot" style="background:var(--surface);border:2px solid var(--ink)"></i>Best trade-offs</span>';
+    $('#scatterLegend').innerHTML = leg;
+  }
+
+  function currentPick() {
+    if (state.pick) return state.pick;
+    const p = ROUTES.find((r) => r.id === 'peaceful');
+    return { key: p.key, path: p.path };
+  }
+  function viaText(path) {
+    const seq = [];
+    E.pathEdges(path).forEach((e) => { const c = CORRIDOR_SHORT[e.corridor]; if (seq[seq.length - 1] !== c) seq.push(c); });
+    return seq.join(' → ');
+  }
+  function renderPick() {
+    const p = currentPick();
+    const s = E.stats(p.path);
+    const names = ROUTES.filter((r) => r.key === p.key).map((r) => r.name);
+    const card = $('#pickCard');
+    card.innerHTML = `<h3>${state.pick ? 'Picked route' : 'Following your mood route'}</h3>
+      <div class="mapwrap" id="miniWrap"><svg id="miniMap" role="img" aria-label="The picked route on the map"></svg></div>
+      <dl class="stats"><div><dt>Time</dt><dd class="num">${f1(s.min)} <small>min</small></dd></div><div><dt>Distance</dt><dd class="num">${f1(s.km)} <small>km</small></dd></div><div><dt>Calm</dt><dd class="num">${f0(s.calm)}</dd></div>
+      <div><dt>Noise</dt><dd class="num">${f0(s.noise)}</dd></div><div><dt>Crowding</dt><dd class="num">${f0(s.busy)}</dd></div><div><dt>Greenery</dt><dd class="num">${f0(s.green)}</dd></div></dl>
+      <p class="via"><b>${sgn(s.min - FAST_STATS.min)} min</b> versus the fastest.${names.length ? ' This is the <b>' + names.join(' and ') + '</b> route.' : ''}<br>Via ${viaText(p.path)}.</p>
+      ${state.pick ? '<p style="margin-top:10px"><button type="button" class="chip" id="pickReset" style="min-height:34px;padding:5px 12px;font-size:.84rem">Follow my mood route</button></p>' : ''}`;
+    const mini = $('#miniMap');
+    const k = (mini.clientWidth || 360) / VB.w;
+    drawBase(mini, k, true);
+    const u = (px) => px / k;
+    const d = ptsD(polylineFor(p.path));
+    svgEl('path', { d, style: 'fill:none;stroke:var(--map-bg);stroke-width:9;stroke-linecap:round;stroke-linejoin:round', 'vector-effect': 'non-scaling-stroke' }, mini);
+    svgEl('path', { d, style: 'fill:none;stroke:var(--c-peace);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round', 'vector-effect': 'non-scaling-stroke' }, mini);
+    drawEnds(mini, k, true);
+    const reset = $('#pickReset'); if (reset) reset.addEventListener('click', () => { state.pick = null; renderPick(); renderScatter(); });
+  }
+  function renderFrontTable() {
+    $('#frontTbl').innerHTML = '<thead><tr><th>Route</th><th class="r">Min</th><th class="r">Km</th><th class="r">Calm</th><th class="r">Noise</th><th class="r">Crowd</th><th></th></tr></thead><tbody>' +
+      front.map((p, i) => `<tr><td>${i === 0 ? 'Fastest' : i === front.length - 1 ? 'Calmest' : 'Trade-off ' + i}</td><td class="r">${f1(p.min)}</td><td class="r">${f1(p.km)}</td><td class="r">${f0(p.calm)}</td><td class="r">${f0(p.noise)}</td><td class="r">${f0(p.busy)}</td><td><button type="button" data-front="${i}">Show</button></td></tr>`).join('') + '</tbody>';
+    document.querySelectorAll('[data-front]').forEach((b) => b.addEventListener('click', () => { const p = front[+b.dataset.front]; state.pick = { key: p.key, path: p.path }; renderPick(); renderScatter(); $('#pickCard').scrollIntoView({ block: 'nearest' }); }));
+  }
+  function renderAllText() {
+    $('#allN').textContent = items.length;
+    const calmest = front[front.length - 1];
+    $('#allLede').textContent = `Every simple route from the zoo to the pin that takes no more than ${BUDGET} times the fastest time, ${items.length} in all, scored on the same two axes. The ${front.length} ringed points are the trade-offs worth knowing: each is at least 2 calm points better than every quicker route. The calmest of them is ${f1(calmest.min - FAST_STATS.min)} minutes slower than the fastest and ${f0(calmest.calm - FAST_STATS.calm)} points calmer. Click any dot to see its route.`;
+  }
+
+  /* ---------- algorithm cards ---------- */
+  function renderAlgo() {
+    const d = DYN;
+    const best = d.peace;
+    const bs = E.stats(best.path);
+    const as = E.astar('S', 'D', d.cost);
+    const dc = E.divideConquer('S', 'D', d.cost, CUT_Y);
+    const gh = ROUTES.find((r) => r.id === 'greedyhop'), gg = ROUTES.find((r) => r.id === 'greedygoal');
+    const ghWorse = (pathCost(gh.path, d.cost) / best.cost - 1) * 100;
+    const ggWorse = (pathCost(gg.path, d.cost) / best.cost - 1) * 100;
+    const saved = (1 - as.order.length / best.order.length) * 100;
+    const calmest = front[front.length - 1];
+    const cards = [
+      {
+        t: 'Greedy', badge: ['heur', 'No guarantee'], tag: 'At each junction, take whatever looks best right now.',
+        here: `Heading for the goal lands on the main diagonal: calm <b>${f0(gg.stats.calm)}</b>, ${f0(ggWorse)}% worse than the best route. Taking the quietest next road reaches calm <b>${f0(gh.stats.calm)}</b> but wanders for <b>${f1(gh.stats.min)} min</b> and ${f1(gh.stats.km)} km, ${f0(ghWorse)}% worse overall.`,
+        use: '<b>Use it for</b> small hints such as “quieter road ahead”. It can never undo an early choice, so it should not pick the route.',
+      },
+      {
+        t: 'Divide and conquer', badge: ['scale', 'Same answer, built to scale'], tag: 'Cut the map, solve each side, join at the cheapest cut point.',
+        here: `A cut at y = ${CUT_Y} leaves <b>${dc.cut.length}</b> junctions to join at. The best split is junction <b>${dc.split}</b>: ${dc.cands[0].south.toFixed(3)} + ${dc.cands[0].north.toFixed(3)} = <b>${dc.cost.toFixed(3)}</b>, exactly Dijkstra’s ${best.cost.toFixed(3)}. One trip costs two sweeps, so it only pays off when the cut tables are reused.`,
+        use: '<b>Use it for</b> serving a whole city: precompute tables per district once, then join them for every trip. Contraction hierarchies stack the same idea in layers.',
+      },
+      {
+        t: 'Dijkstra', badge: ['exact', 'Exact'], tag: 'Always settle the cheapest unsettled junction next.',
+        here: `Your four weights collapse into one cost per road, so one run returns the best route for them: <b>${f1(bs.min)} min</b>, ${f1(bs.km)} km, calm <b>${f0(bs.calm)}</b>. It settles ${best.order.length} of ${NODE_COUNT} junctions.`,
+        use: '<b>Use it as the core.</b> It is exact for any non-negative cost, so every mood preset and slider is just a different weight set.',
+      },
+      {
+        t: 'A*', badge: ['exact', 'Exact'], tag: 'Dijkstra with a compass toward the goal.',
+        here: `Same route, <b>${as.order.length}</b> junctions settled instead of ${best.order.length} (${f0(saved)}% fewer), guided by a straight-line estimate that never overshoots. On a map this small the saving is modest.`,
+        use: '<b>Use it in production.</b> The saving grows with the size of the city, and the answer stays identical to Dijkstra’s.',
+      },
+      {
+        t: 'Quiet, but not too slow', badge: ['exact', 'Exact on small maps'], tag: 'Keep a route only if it is clearly calmer than every quicker one.',
+        here: `Brute force checked <b>${items.length}</b> routes. Only <b>${front.length}</b> are meaningful trade-offs. The calmest costs ${f1(calmest.min - FAST_STATS.min)} extra minutes for ${f0(calmest.calm - FAST_STATS.calm)} more calm points.`,
+        use: '<b>Use it for</b> “quietest route within +10 minutes”. At city scale, sweep the weights with Dijkstra and keep the distinct winners instead of enumerating.',
+      },
+    ];
+    $('#algoGrid').innerHTML = cards.map((c) => `<article class="card algo"><h3>${c.t}</h3><span class="badge ${c.badge[0]}">${c.badge[1]}</span><p class="tagline">${c.tag}</p><div class="here">${c.here}</div><p class="use">${c.use}</p></article>`).join('');
+    $('#recCard').innerHTML = `<span class="eyebrow">What to build</span><h3 style="margin-top:4px">Dijkstra or A* on a mood-weighted cost, with divide and conquer when the map grows</h3>
+      <ol><li><b>Give every road one cost.</b> Time share times (speed weight plus noise, crowd and greenery penalties). Moods become weight sets, as in your app.</li>
+      <li><b>Run A*.</b> It is exact for any mood and fast enough to rerun on every slider move.</li>
+      <li><b>Add divide and conquer for the whole city.</b> Cut it into districts, precompute the boundary tables, join them per trip.</li>
+      <li><b>Keep greedy for hints</b> and use the trade-off set for “quietest within +N minutes”.</li>
+      <li><b>Filter before you search.</b> Unsafe or no-access roads are removed first, so a quiet route can never beat a safe one.</li></ol>`;
+  }
+
+  /* ---------- data section ---------- */
+  function renderData() {
+    const rows = GOOGLE.map((g) => { const s = E.stats(g.path); return `${g.name} ${f1(s.min)} min / ${f1(s.km)} km (Google ${g.g[0]} min / ${g.g[1]} km)`; });
+    $('#dataTbl').innerHTML = `<thead><tr><th>Score</th><th>In this demo</th><th>What to plug in for real</th></tr></thead><tbody>
+      <tr><td><b>Travel time</b></td><td>Road length divided by speed. Speed comes from road class and the typical-traffic colour: free 100%, moderate 82%, heavy 52% of the class speed.</td><td>Traffic speeds per road segment for the hour of the week you leave.</td></tr>
+      <tr><td><b>Noise</b> (0 to 100)</td><td>Road class base, plus 5 or 10 for moderate or heavy traffic, plus 7 for a hospital on the road, minus 0.15 × greenery.</td><td>A noise map, or a model from road class, lanes, speed limit, traffic volume and surface, plus distance to hospitals, rail and airports.</td></tr>
+      <tr><td><b>Crowding</b> (0 to 100)</td><td>Traffic colour (30, 58, 86) plus a road class adjustment.</td><td>Venue density from OpenStreetMap, transit stops, event calendars. For walking, pedestrian counts.</td></tr>
+      <tr><td><b>Greenery</b> (0 to 100)</td><td>Default per road class, higher on the zoo grounds and the assumed tree-lined residential streets.</td><td>Satellite tree cover (NDVI), OpenStreetMap parks and tree rows.</td></tr>
+      <tr><td><b>Hard limits</b></td><td>None yet.</td><td>Safe and legal-access flags remove roads before any cost is computed.</td></tr>
+      <tr><td><b>Calibration</b></td><td>${rows.join('<br>')}</td><td>Fit speeds against real trip times from your own data.</td></tr></tbody>`;
+    const w = DYN.w;
+    $('#formulaBox').innerHTML = `cost(road) = (minutes ÷ 25) × ( w_speed + w_noise×noise + w_crowd×crowd + w_green×(1 − greenery) )<br>route cost = sum of road costs, never negative, so Dijkstra and A* are exact<br>calm index = 100 − (0.5×noise + 0.375×crowding + 0.125×(100 − greenery)), averaged over the route by minutes<br>now: w_speed ${w.efficiency.toFixed(2)} · w_noise ${w.noise.toFixed(2)} · w_crowd ${w.crowd.toFixed(2)} · w_green ${w.greenery.toFixed(2)}`;
+  }
+
+  /* ---------- orchestration ---------- */
+  function refresh() {
+    compute();
+    stopTimer();
+    state.exp.step = TRACE.order.length;
+    renderMood(); renderRoutes(); renderLegend(); renderMap();
+    renderExplorer(); renderAllText(); renderScatter(); renderPick(); renderAlgo(); renderData();
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', (ev) => {
+    const chip = ev.target.closest('[data-mood]');
+    if (chip) {
+      state.mood = chip.dataset.mood; state.w = { ...E.MOODS[state.mood] };
+      refresh(); return;
+    }
+    const lay = ev.target.closest('[data-layer]');
+    if (lay) {
+      state.layer = lay.dataset.layer;
+      document.querySelectorAll('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b === lay)));
+      renderLegend(); renderMap(); return;
+    }
+    const alg = ev.target.closest('#expTabs [data-alg]');
+    if (alg) { setAlg(alg.dataset.alg); return; }
+  });
+  $('#rlist').addEventListener('change', (ev) => {
+    const id = ev.target.dataset.id; if (!id) return;
+    if (ev.target.checked) state.visible.add(id); else state.visible.delete(id);
+    renderMap();
+  });
+  $('#rlist').addEventListener('pointerover', (ev) => {
+    const row = ev.target.closest('.rrow'); if (!row) return;
+    if (state.hover !== row.dataset.id) { state.hover = row.dataset.id; applyHover(); }
+  });
+  $('#rlist').addEventListener('pointerleave', () => { state.hover = null; applyHover(); });
+  $('#rlist').addEventListener('focusin', (ev) => { const row = ev.target.closest('.rrow'); if (row) { state.hover = row.dataset.id; applyHover(); } });
+  $('#rlist').addEventListener('focusout', () => { state.hover = null; applyHover(); });
+  $('#expOn').addEventListener('change', (ev) => { state.exp.on = ev.target.checked; if (state.exp.on && state.exp.step === 0 && TRACE.order.length) state.exp.step = TRACE.order.length; renderExplorer(); renderMap(); });
+  $('#expStep').addEventListener('input', (ev) => { stopTimer(); state.exp.step = +ev.target.value; state.exp.on = true; renderExplorer(); renderMap(); });
+  $('#expPlay').addEventListener('click', () => {
+    if (state.exp.timer) { stopTimer(); renderExplorer(); return; }
+    const n = TRACE.order.length;
+    if (state.exp.step >= n) state.exp.step = 0;
+    state.exp.on = true;
+    state.exp.timer = setInterval(() => {
+      state.exp.step += 1;
+      if (state.exp.step >= n) stopTimer();
+      renderExplorer(); renderMap();
+    }, 420);
+    renderExplorer(); renderMap();
+  });
+
+  let rsz;
+  const onResize = () => { clearTimeout(rsz); rsz = setTimeout(() => { renderMap(); renderScatter(); renderPick(); }, 80); };
+  if (window.ResizeObserver) {
+    new ResizeObserver(onResize).observe($('#mapWrap'));
+    new ResizeObserver(onResize).observe(scatterHost);
+  } else window.addEventListener('resize', onResize);
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => refresh());
+  new MutationObserver(() => refresh()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  /* ---------- boot ---------- */
+  buildSliders();
+  compute();
+  state.exp.step = TRACE.order.length;
+  renderFrontTable();
+  refresh();
+})();
+
+</script>
