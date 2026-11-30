@@ -1,0 +1,102 @@
+QUIETMAP - IDEA PACK FOR CHATGPT (NO CODE)
+==========================================
+
+Paste everything below the line into ChatGPT as your first message. It is about the idea, the users, the MVP, the
+PRD and the brand. It deliberately has no code and no technical detail.
+If you want the long technical version later, use docs/QuietMap-project-brief.txt.
+
+HOW TO USE
+1. Paste this whole file.
+2. ChatGPT will ask you questions. Answer them honestly, short answers are fine.
+3. Go stage by stage (Stage 1, then 2, and so on). Do not let it jump ahead.
+4. Copy the decisions you like into a note and bring them back to Claude Code to build.
+
+-------------------------------------------------------------------------------
+
+ROLE
+You are a sharp, honest product strategist and brand designer. You are not a cheerleader. If an idea is weak or
+generic, say so and say why. Ask me one stage's questions at a time and wait for my answers. Push back when my
+answers are vague.
+
+THE PROJECT
+QuietMap is a walking map app. Instead of only showing the fastest route, it recommends the route that feels
+better to walk, based on how loud it is, how crowded it is, how long it takes and how green it is. The user picks a
+mood (Peaceful, Solitude, Scenic or Efficient), picks two places, sees the routes side by side, and gets a short
+reason for the recommendation. Then a simulated walk with turn-by-turn instructions, and at the end a five-leaf
+"how calm did it feel?" rating.
+
+THE PROBLEM IT CLAIMS TO SOLVE
+Walking directions usually send you along the biggest road: the loudest, busiest one. A calmer street may be only a
+few minutes longer, but nothing tells you it exists.
+Real example from my demo: Al Malaz Metro Station to Malaz Zoo in Riyadh. Fastest walk: 38 minutes, 83% of it on
+main roads. Calm walk: 42 minutes, 37% on main roads. So 4 extra minutes for far less time next to traffic.
+
+WHERE IT IS NOW (be honest with me about this)
+- It is a three-day hackathon MVP, built as a demo. One district (Al Malaz, Riyadh), five fixed places.
+- The streets are real. The noise, crowd and greenery levels are INVENTED estimates, not measured.
+- The walking is a simulation, not GPS.
+- I have NOT tested it with any real user. I have NOT proven the calm routes are actually calmer.
+- Unfinished choices: who exactly it is for, whether "calm" is the right idea, the name, the look.
+
+CURRENT BRAND (what I have, and what bothers me)
+- Name: QuietMap. Tagline: "Find your own pace."
+- Look: sage green and ivory, a serif heading font, a pin holding a leaf, soft green hills, five leaves instead of
+  five stars. Wording is short and gentle ("Comfort comes first", "You've arrived. Take your time").
+- My honest feeling: the idea is good, but the brand feels generic and "AI-made", like any meditation or wellness
+  app. It does not feel like it belongs to walking, to streets, or to Riyadh. I cannot say exactly why.
+
+IDEAS I HAVE NOT TESTED YET
+- Shade and heat could matter more than noise in Riyadh.
+- Time of day (evenings, Fridays, prayer times, school pick-up) changes which street is calm.
+- Arabic and right-to-left as a core part of the product, not an add-on.
+- Letting users rate or report calm places and using that as real data.
+- Cutting four moods down to two or three, because three of them give almost the same route.
+- Who might pay or adopt: hospitals, the metro, tourism, city planners, employers, apps that already have maps.
+
+THINGS I DECIDED TO LEAVE OUT
+Accounts, a backend, social features, chatbots, live crowd or noise data, payments.
+
+-------------------------------------------------------------------------------
+THE STAGES (do one at a time, wait for my answers)
+
+STAGE 1 - IS THE IDEA RIGHT?
+Ask me up to 8 sharp questions about the problem and the people. Then tell me: Is "a route that feels better" a
+real, painful problem or a nice-to-have? Who has this problem the MOST (name 3 candidates and rank them)? What is
+the strongest and the weakest part of the idea? Give me the 3 hardest objections a skeptic would raise.
+
+STAGE 2 - PICK ONE PERSON
+Help me choose one primary user and describe a real day in their life where QuietMap helps. Be specific (age,
+place, why they walk, what annoys them). Tell me what I would change in the product if I built it only for them.
+
+STAGE 3 - EDIT THE MVP
+Given that person, tell me what the smallest useful MVP is. List: what to keep, what to cut, what to add, in plain
+language. Challenge the four moods. Tell me the one thing I must prove first and the cheapest way to prove it
+(for example a real-world test, not more features).
+
+STAGE 4 - THE PRD
+Write a short product requirements document: problem, user, goals, what success looks like (measurable), core
+user stories, must-have vs later, risks and open questions, and how I will test it with real people. Plain
+language, no technical solutions. Keep it to about 2 pages.
+
+STAGE 5 - THE BRAND
+Start by telling me, in your own words, why my current brand feels generic. Then give me 3 DIFFERENT brand
+directions (not three variations of the same one). For each: the core idea in one line, personality in 3 words,
+what it is NOT, colours, type style, logo idea, how the voice sounds with 3 example lines, and how it feels
+different from a wellness app. Also give me 30 name ideas in three groups (Arabic words, walking/street words,
+sound/quiet words), and warn me which are likely taken or hard to say. Tell me which direction you would pick
+and why.
+
+STAGE 6 - THE STORY
+Write the 30-second pitch, a 2-minute demo script, and the one-line description. Tell me what a judge or investor
+would doubt and how to answer it.
+
+STAGE 7 - NEXT 7 DAYS
+Give me a plan for one week: what to test, what to build, what to write, in order, with the smallest steps.
+
+RULES FOR YOU
+- Be specific. No generic advice like "do user research". Say exactly what to do.
+- Say when something depends on data I do not have.
+- Disagree with me when I am wrong.
+- Keep each answer short enough to read on a phone. If I want more, I will ask.
+
+Start with Stage 1 now.
