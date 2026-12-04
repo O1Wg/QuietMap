@@ -203,6 +203,10 @@ export const en = {
   'arrival.tap': 'Tap a leaf to rate.',
   'arrival.history.one': '1 rated walk on this device · average {avg} of 5 leaves',
   'arrival.history.many': '{n} rated walks on this device · average {avg} of 5 leaves',
+  'history.title': 'Your walks',
+  'history.rated': 'Rated {n} of 5 leaves',
+  'history.insight': 'You rate "{kind}" routes highest: {avg} of 5 leaves on average.',
+  'history.clear': 'Clear history from this device',
   'arrival.return': 'Return to map',
   'arrival.demo': 'Demo: this journey and its scores were simulated. Your rating is kept only on this device and never sent anywhere.',
 
@@ -419,6 +423,10 @@ export const ar: Record<MessageKey, string> = {
   'arrival.tap': 'اضغط على ورقة للتقييم.',
   'arrival.history.one': 'رحلة واحدة مُقيَّمة على هذا الجهاز · المتوسط {avg} من 5 أوراق',
   'arrival.history.many': 'عدد الرحلات المُقيَّمة على هذا الجهاز: {n} · المتوسط {avg} من 5 أوراق',
+  'history.title': 'رحلاتك',
+  'history.rated': 'التقييم {n} من 5 أوراق',
+  'history.insight': 'أعلى تقييم لديك لمسار «{kind}»، بمتوسط {avg} من 5 أوراق.',
+  'history.clear': 'مسح السجل من هذا الجهاز',
   'arrival.return': 'العودة إلى الخريطة',
   'arrival.demo': 'تجريبي: هذه الرحلة ودرجاتها محاكاة. يُحفظ تقييمك على هذا الجهاز فقط ولا يُرسل إلى أي مكان.',
 
