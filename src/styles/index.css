@@ -84,11 +84,11 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Respect reduced motion preferences */
+/* Respect reduced motion: the system setting, or the in-app Calm motion switch (data-calm). */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not([data-calm='off']) *,
+  html:not([data-calm='off']) *::before,
+  html:not([data-calm='off']) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -256,4 +256,13 @@ button {
 }
 :root[lang='ar'] .italic {
   font-style: normal;
+}
+
+html[data-calm='on'] *,
+html[data-calm='on'] *::before,
+html[data-calm='on'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

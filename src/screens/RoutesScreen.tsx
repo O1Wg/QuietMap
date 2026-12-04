@@ -1,9 +1,11 @@
-import { Check, ChevronLeft, ChevronUp, Footprints, Hourglass, Share2 } from 'lucide-react'
+import { Bookmark, Check, ChevronLeft, ChevronUp, Footprints, Hourglass, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button, IconButton } from '../components/Button'
+import { Directions } from '../components/Directions'
 import { DemoNote } from '../components/DemoNote'
 import { MapLayout } from '../components/MapLayout'
 import { MapView, type MapRoute } from '../components/MapView'
+import { PaceToggle } from '../components/PaceToggle'
 import { MoodSwitcher } from '../components/MoodSwitcher'
 import { RouteCard } from '../components/RouteCard'
 import { MOOD_BY_ID } from '../data/moods'
@@ -15,6 +17,8 @@ import { ROUTE_STYLE } from '../utils/display'
 import { buildPath, pointAt, toLatLngs } from '../utils/geo'
 import { scoreRoutes } from '../utils/scoring'
 import { tripUrl } from '../utils/share'
+import { getPace } from '../utils/pace'
+import { isSaved, toggleTrip } from '../utils/saved'
 
 // Fraction along each line where its name tag sits, so tags rarely overlap.
 const LABEL_AT = { fastest: 0.2, balanced: 0.4, limit: 0.5, tuned: 0.65, peaceful: 0.8 } as const
@@ -34,10 +38,13 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   const [extraMin, setExtraMin] = useState<number | null>(null)
   // The custom mood's weights can change without `mood` changing, so they are part of what routes depend on.
   const weightsKey = JSON.stringify(MOOD_BY_ID[mood].weights)
+  // Changing pace changes every duration, so routes are rebuilt (tick forces the re-render).
+  const [paceTick, setPaceTick] = useState(0)
+  const pace = `${getPace()}-${paceTick}`
   const routes = useMemo(
     () => getRoutesBetween(originId, destinationId, mood, extraMin),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [originId, destinationId, mood, extraMin, weightsKey],
+    [originId, destinationId, mood, extraMin, weightsKey, pace],
   )
   const scored = useMemo(() => scoreRoutes(routes, mood), [routes, mood])
   // Best match first, so the recommendation is always at the top of the list.
@@ -72,6 +79,9 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   const origin = PLACE_BY_ID[originId]
   const destination = PLACE_BY_ID[destinationId]
 
+  // Saved-ness depends on the mood too, so it is re-read on every render; `bump` just forces one after toggling.
+  const [, bump] = useState(0)
+  const saved = isSaved({ from: originId, to: destinationId, mood })
   const [copied, setCopied] = useState(false)
   const shareTrip = async () => {
     const link = tripUrl({ from: originId, to: destinationId, mood })
@@ -130,12 +140,25 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
           </div>
           <button
             type="button"
+            aria-label={saved ? tr('routes.unsaveLabel') : tr('routes.saveLabel')}
+            aria-pressed={saved}
+            onClick={() => {
+              toggleTrip({ from: originId, to: destinationId, mood })
+              bump((n) => n + 1)
+            }}
+            className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-xs sm:px-3 font-semibold text-forest transition hover:bg-mist"
+          >
+            <Bookmark className={`size-4 ${saved ? 'fill-sage' : ''}`} aria-hidden="true" />
+            <span className="hidden sm:inline">{saved ? tr('routes.saved') : tr('routes.save')}</span>
+          </button>
+          <button
+            type="button"
             aria-label={tr('routes.shareLabel')}
             onClick={shareTrip}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-forest transition hover:bg-mist"
+            className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-xs sm:px-3 font-semibold text-forest transition hover:bg-mist"
           >
             {copied ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
-            <span aria-live="polite">{copied ? tr('routes.copied') : tr('routes.share')}</span>
+            <span className="hidden sm:inline" aria-live="polite">{copied ? tr('routes.copied') : tr('routes.share')}</span>
           </button>
           <button
             type="button"
@@ -146,6 +169,10 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
           >
             <ChevronUp className={`size-5 transition ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
+        </div>
+
+        <div className="px-5 pb-2">
+          <PaceToggle onChange={() => { setPicked(null); setPaceTick((n) => n + 1) }} />
         </div>
 
         <div className="px-5 pb-2">
@@ -210,6 +237,7 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
               onSelect={() => setPicked(item.route.id)}
             />
           ))}
+          {selected && <Directions key={selected.route.id} route={selected.route} />}
           {routes.length === 1 && (
             <DemoNote className="pt-1">
               {extraMin == null

@@ -49,6 +49,16 @@ reason. On the trip above, the Peaceful mood adds 4 minutes and cuts the share o
 - **One tap to change your mind.** Switch the mood and the routes and the recommendation update straight away.
 - **Safety first.** A route that is unsafe or not legally accessible is never recommended, however quiet it is.
 - **Honest about the demo.** Wherever scores appear, the app says they are simulated.
+- **Your own mood.** A Custom mood lets you set how much noise, crowds, time and greenery each matter to you.
+- **A time limit.** Say how many extra minutes you will accept and get a "Within your limit" route.
+- **Your pace.** Slow, Normal or Brisk changes every time estimate.
+- **Arabic and English.** Full right-to-left Arabic, switchable at any time.
+- **Share, save and review.** Share a trip as a link, save trips as shortcuts, rate walks and see which kind of
+  route you like best. All of it stays on your device.
+- **Read the route first.** A step-by-step list of turns shows before you set off.
+- **Voice and calm.** Optional spoken guidance (a recording per arrival line when you add one, otherwise the
+  browser's voice), and a Calm motion switch that turns off animation.
+- **Install and go offline.** It can be installed to a home screen and opens without a connection once visited.
 
 <p align="center">
   <img src="docs/brand/mood-switch.svg" alt="Four mood chips light up in turn. For Peaceful, Solitude and Scenic the recommended route is the peaceful one on side streets, 42 minutes. For Efficient it switches to the fastest route, 38 minutes. The weights bar and the map change with each mood." width="100%">

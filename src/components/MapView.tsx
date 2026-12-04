@@ -1,3 +1,4 @@
+import { isCalm } from '../utils/calm'
 import L from 'leaflet'
 import { Locate, Minus, Plus, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -287,7 +288,7 @@ export function MapView({
     const ins = insetsRef.current
     const target = map.project(pos, zoom)
     const shift = L.point((ins.left - ins.right) / 2, (ins.top - ins.bottom) / 2)
-    map.setView(map.unproject(target.subtract(shift), zoom), zoom, { animate, duration: 0.6 })
+    map.setView(map.unproject(target.subtract(shift), zoom), zoom, { animate: animate && !isCalm(), duration: 0.6 })
   }, [])
 
   // keep the walker visible without constantly re-centring the map
@@ -318,7 +319,7 @@ export function MapView({
       paddingTopLeft: [ins.left + 28, ins.top + 24],
       paddingBottomRight: [ins.right + 28, ins.bottom + 24],
       maxZoom: 17,
-      animate: true,
+      animate: !isCalm(),
       duration: 0.5,
     })
   }, [fitPoints, places])

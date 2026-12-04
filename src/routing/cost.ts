@@ -3,8 +3,12 @@ import type { GraphEdge } from './graph'
 
 export type Weights = MoodDefinition['weights']
 
-/** Walking pace used for every duration (4.5 km/h). */
-export const WALK_M_PER_MIN = 75
+/** Walking pace used for every duration, in metres per minute (75 = 4.5 km/h). The user can change it. */
+let walkMPerMin = 75
+export const getWalkSpeed = (): number => walkMPerMin
+export function setWalkSpeed(v: number): void {
+  walkMPerMin = v
+}
 
 /** Reference trip length in minutes. Only normalises the numbers so all four terms share a scale. */
 const T_REF_MIN = 12
@@ -18,7 +22,7 @@ const T_REF_MIN = 12
  * That is what makes Dijkstra and A* exact: a mood is just a weight set.
  */
 export function edgeCost(e: GraphEdge, w: Weights): number {
-  const t = e.lengthM / WALK_M_PER_MIN / T_REF_MIN
+  const t = e.lengthM / walkMPerMin / T_REF_MIN
   return t * (w.efficiency + w.noise * (e.noise / 100) + w.crowd * (e.crowd / 100) + w.greenery * (1 - e.green / 100))
 }
 

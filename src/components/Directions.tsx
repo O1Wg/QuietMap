@@ -1,0 +1,50 @@
+import { ChevronDown, Flag, MapPin } from 'lucide-react'
+import { PLACE_BY_ID } from '../data/places'
+import { tr } from '../i18n'
+import type { Route } from '../types'
+import { TURN_ICON } from '../utils/display'
+import { formatDistance } from '../utils/format'
+import { buildPath } from '../utils/geo'
+
+/** The selected route's turns as a plain list, so you can read it before you set off. */
+export function Directions({ route }: { route: Route }) {
+  const path = buildPath(route)
+  const rows = route.steps.map((m, i) => {
+    const turn = tr(`turn.${m.type}`)
+    const Icon = TURN_ICON[m.type]
+    const prevAt = i ? path.cum[route.steps[i - 1].at] : 0
+    return { Icon, text: m.name ? tr('nav.onto', { turn, name: m.name }) : turn, leg: path.cum[m.at] - prevAt, key: `${m.at}-${i}` }
+  })
+  const lastLeg = path.total - (route.steps.length ? path.cum[route.steps[route.steps.length - 1].at] : 0)
+
+  return (
+    <details className="group rounded-2xl bg-paper px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-semibold text-forest">
+        {tr('dir.title', { n: route.steps.length })}
+        <ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <ol className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0 text-[13px]">
+        <li className="flex items-center gap-2.5">
+          <MapPin className="size-4 shrink-0 text-forest" aria-hidden="true" />
+          <span className="font-semibold">{tr('dir.start', { place: PLACE_BY_ID[route.from].name })}</span>
+        </li>
+        {rows.map(({ Icon, text, leg, key }) => (
+          <li key={key} className="flex items-start gap-2.5">
+            <Icon className="mt-0.5 size-4 shrink-0 text-forest" aria-hidden="true" />
+            <span>
+              <span className="block text-[11px] text-muted">{tr('dir.walk', { dist: formatDistance(leg) })}</span>
+              {text}
+            </span>
+          </li>
+        ))}
+        <li className="flex items-start gap-2.5">
+          <Flag className="mt-0.5 size-4 shrink-0 text-forest" aria-hidden="true" />
+          <span>
+            <span className="block text-[11px] text-muted">{tr('dir.walk', { dist: formatDistance(lastLeg) })}</span>
+            <span className="font-semibold">{tr('dir.arrive', { place: PLACE_BY_ID[route.to].name })}</span>
+          </span>
+        </li>
+      </ol>
+    </details>
+  )
+}
