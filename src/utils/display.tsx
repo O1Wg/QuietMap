@@ -1,4 +1,9 @@
 import {
+  ArrowUp,
+  ArrowUpLeft,
+  ArrowUpRight,
+  CornerUpLeft,
+  CornerUpRight,
   Flower2,
   Hospital,
   Hourglass,
@@ -9,12 +14,13 @@ import {
   Timer,
   TrainFront,
   Trees,
+  Undo2,
   UserRound,
   Wind,
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import type { Mood, PlaceKind, Route, RouteKind } from '../types'
+import type { ManeuverType, Mood, PlaceKind, Route, RouteKind } from '../types'
 import { MOOD_BY_ID } from '../data/moods'
 import { PLACES } from '../data/places'
 import { tr, type MessageKey } from '../i18n'
@@ -131,4 +137,16 @@ export function reasonFor(route: Route, mood: Mood): string {
     pct: Math.round(top.weight * 100),
     band: bandLabel(top.value).toLowerCase(),
   })
+}
+
+/** Turn icons show the real direction, so they are not mirrored in right-to-left layouts. */
+export const TURN_ICON: Record<ManeuverType, LucideIcon> = {
+  left: CornerUpLeft,
+  right: CornerUpRight,
+  'slight-left': ArrowUpLeft,
+  'slight-right': ArrowUpRight,
+  'sharp-left': CornerUpLeft,
+  'sharp-right': CornerUpRight,
+  straight: ArrowUp,
+  uturn: Undo2,
 }

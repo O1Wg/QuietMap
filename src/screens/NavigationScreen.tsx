@@ -1,20 +1,13 @@
 import { getWalkSpeed } from '../routing/cost'
 import {
-  ArrowUp,
-  ArrowUpLeft,
-  ArrowUpRight,
-  CornerUpLeft,
-  CornerUpRight,
   FastForward,
   Flag,
   FlaskConical,
   Pause,
   Play,
-  Undo2,
   Volume2,
   VolumeX,
   X,
-  type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../components/Button'
@@ -23,7 +16,7 @@ import { MapView, type MapRoute } from '../components/MapView'
 import { PLACE_BY_ID } from '../data/places'
 import { tr } from '../i18n'
 import type { ManeuverType, Route } from '../types'
-import { ROUTE_STYLE } from '../utils/display'
+import { ROUTE_STYLE, TURN_ICON } from '../utils/display'
 import { formatClock, formatDistance, formatDuration } from '../utils/format'
 import { buildPath, nextManeuver, pointAt, toLatLngs } from '../utils/geo'
 import { useMediaQuery } from '../utils/useMediaQuery'
@@ -40,17 +33,6 @@ const SIM_SECONDS = 42
 /** A turn is announced once, when the walker comes this close to it. */
 const ANNOUNCE_M = 150
 
-/** Turn icons show the real direction, so they are not mirrored in right-to-left layouts. */
-const TURN_ICON: Record<ManeuverType, LucideIcon> = {
-  left: CornerUpLeft,
-  right: CornerUpRight,
-  'slight-left': ArrowUpLeft,
-  'slight-right': ArrowUpRight,
-  'sharp-left': CornerUpLeft,
-  'sharp-right': CornerUpRight,
-  straight: ArrowUp,
-  uturn: Undo2,
-}
 const turnText = (type: ManeuverType) => tr(`turn.${type}`)
 
 export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenProps) {

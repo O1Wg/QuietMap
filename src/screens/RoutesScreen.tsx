@@ -1,6 +1,7 @@
 import { Bookmark, Check, ChevronLeft, ChevronUp, Footprints, Hourglass, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button, IconButton } from '../components/Button'
+import { Directions } from '../components/Directions'
 import { DemoNote } from '../components/DemoNote'
 import { MapLayout } from '../components/MapLayout'
 import { MapView, type MapRoute } from '../components/MapView'
@@ -236,6 +237,7 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
               onSelect={() => setPicked(item.route.id)}
             />
           ))}
+          {selected && <Directions key={selected.route.id} route={selected.route} />}
           {routes.length === 1 && (
             <DemoNote className="pt-1">
               {extraMin == null
