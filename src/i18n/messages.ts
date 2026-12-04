@@ -180,6 +180,10 @@ export const en = {
   'nav.pause': 'Pause',
   'nav.sim': 'Simulated movement, sped up.',
   'nav.skip': 'Skip to arrival',
+  'voice.label': 'Voice guidance',
+  'voice.on': 'Voice on',
+  'voice.off': 'Voice off',
+  'voice.say': 'In {dist}, {text}',
 
   'arrival.at': 'You arrived at {place}',
   'arrival.title1': "You've arrived.",
@@ -392,6 +396,10 @@ export const ar: Record<MessageKey, string> = {
   'nav.pause': 'إيقاف مؤقت',
   'nav.sim': 'حركة محاكاة، مُسرَّعة.',
   'nav.skip': 'تخطَّ إلى الوصول',
+  'voice.label': 'التوجيه الصوتي',
+  'voice.on': 'الصوت يعمل',
+  'voice.off': 'الصوت متوقف',
+  'voice.say': 'بعد {dist}، {text}',
 
   'arrival.at': 'وصلت إلى {place}',
   'arrival.title1': 'لقد وصلت.',
