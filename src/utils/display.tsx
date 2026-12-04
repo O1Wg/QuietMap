@@ -1,6 +1,7 @@
 import {
   Flower2,
   Hospital,
+  Hourglass,
   Leaf,
   PawPrint,
   Scale,
@@ -15,13 +16,17 @@ import {
 } from 'lucide-react'
 import type { Mood, PlaceKind, Route, RouteKind } from '../types'
 import { MOOD_BY_ID } from '../data/moods'
-import { band } from './scoring'
+import { PLACES } from '../data/places'
+import { tr, type MessageKey } from '../i18n'
+import { en } from '../i18n/messages'
+import { bandLabel } from './scoring'
 
 export const MOOD_ICON: Record<Mood, LucideIcon> = {
   peaceful: Wind,
   solitude: UserRound,
   scenic: Trees,
   efficient: Timer,
+  custom: SlidersHorizontal,
 }
 
 export const PLACE_ICON: Record<PlaceKind, LucideIcon> = {
@@ -32,40 +37,55 @@ export const PLACE_ICON: Record<PlaceKind, LucideIcon> = {
   health: Hospital,
 }
 
-/** Route colours are darker tints of the palette so lines stay legible on the map. */
-export const ROUTE_STYLE: Record<
-  RouteKind,
-  { label: string; color: string; icon: LucideIcon; tagline: string }
-> = {
-  fastest: { label: 'Fastest', color: '#52668a', icon: Zap, tagline: 'Shortest time' },
-  balanced: { label: 'Balanced', color: '#8a6a3c', icon: Scale, tagline: 'Quiet streets' },
-  peaceful: { label: 'Peaceful', color: '#2e5e43', icon: Leaf, tagline: 'Greenest path' },
-  tuned: { label: 'Tuned for you', color: '#6c5a86', icon: SlidersHorizontal, tagline: 'Built for your mood' },
+/** Route colours are darker tints of the palette so lines stay legible on the map. Labels follow the language. */
+const style = (kind: RouteKind, color: string, icon: LucideIcon) => ({
+  color,
+  icon,
+  get label() {
+    return tr(`route.${kind}` as MessageKey)
+  },
+})
+export const ROUTE_STYLE: Record<RouteKind, { label: string; color: string; icon: LucideIcon }> = {
+  fastest: style('fastest', '#52668a', Zap),
+  balanced: style('balanced', '#8a6a3c', Scale),
+  peaceful: style('peaceful', '#2e5e43', Leaf),
+  tuned: style('tuned', '#6c5a86', SlidersHorizontal),
+  limit: style('limit', '#a0563a', Hourglass),
+}
+
+/** Park and place names come from the map data in English; show the local name when we have one. */
+function localName(name: string): string {
+  for (const p of PLACES) {
+    if (en[`place.${p.id}.name` as MessageKey] === name) return p.name
+  }
+  return name
 }
 
 /** How much of a route is on main roads, stated only when the route data carries it. */
 function mainRoadNote(route: Route): string {
   const pct = route.mainRoadPct
   if (pct == null) return ''
-  return pct === 0 ? ' It avoids main roads entirely.' : ` ${pct}% of it follows main roads.`
+  return pct === 0 ? tr('explain.avoidsMain') : tr('explain.mainPct', { pct })
 }
 
 /** One-sentence description of what a route is like (always grounded in its data). */
 export function explainRoute(route: Route, fastest: Route | undefined): string {
   const extra = fastest ? route.durationMin - fastest.durationMin : 0
-  const extraText = extra > 0 ? `${extra} min longer than the fastest` : 'no extra time'
+  const extraText = extra > 0 ? tr('explain.longer', { n: extra }) : tr('explain.noExtra')
+  const note = mainRoadNote(route)
+  const via = route.via ? localName(route.via) : ''
   switch (route.kind) {
     case 'fastest':
-      return `The most direct walk.${mainRoadNote(route)} Quickest, but it makes no effort to avoid noise or crowds.`
+      return tr('explain.fastest', { note })
     case 'balanced':
-      return `Trades a little time for quieter side streets, ${extraText}.${mainRoadNote(route)} A good middle ground.`
+      return tr('explain.balanced', { extra: extraText, note })
     case 'peaceful':
-      return route.via
-        ? `Detours through ${route.via} and calmer streets, ${extraText}.${mainRoadNote(route)} Park paths can have people.`
-        : `Keeps to the quietest, greenest streets available, ${extraText}.${mainRoadNote(route)}`
+      return route.via ? tr('explain.peacefulVia', { via, extra: extraText, note }) : tr('explain.peaceful', { extra: extraText, note })
+    case 'limit':
+      return tr('explain.limit', { n: route.limitMin ?? extra, extra: extraText, note })
     case 'tuned': {
       const mood = MOOD_BY_ID[route.mood ?? 'peaceful'].title.toLowerCase()
-      return `Worked out street by street for your ${mood} mood, ${extraText}.${mainRoadNote(route)}${route.via ? ` It passes through ${route.via}.` : ''}`
+      return tr('explain.tuned', { mood, extra: extraText, note, via: route.via ? tr('explain.tunedVia', { via }) : '' })
     }
   }
 }
@@ -77,19 +97,19 @@ export function explainRoute(route: Route, fastest: Route | undefined): string {
 export function tradeOff(route: Route, fastest: Route | undefined): { cost: string; gains: string[] } | null {
   if (!fastest || route.id === fastest.id) return null
   const extra = Math.round(route.durationMin - fastest.durationMin)
-  const cost = extra > 0 ? `+${extra} min` : extra < 0 ? `${-extra} min faster` : 'Same time'
+  const cost = extra > 0 ? tr('trade.plus', { n: extra }) : extra < 0 ? tr('trade.faster', { n: -extra }) : tr('trade.same')
 
   const gains: string[] = []
   if (route.mainRoadPct != null && fastest.mainRoadPct != null) {
     const drop = fastest.mainRoadPct - route.mainRoadPct
-    if (drop >= 5) gains.push(`${drop}% less on main roads`)
+    if (drop >= 5) gains.push(tr('trade.mainRoads', { n: drop }))
   }
   const noise = route.attributes.noise - fastest.attributes.noise
-  if (noise >= 5) gains.push(`${noise} pts quieter`)
+  if (noise >= 5) gains.push(tr('trade.quieter', { n: noise }))
   const crowd = route.attributes.crowd - fastest.attributes.crowd
-  if (crowd >= 5) gains.push(`${crowd} pts less crowded`)
+  if (crowd >= 5) gains.push(tr('trade.crowd', { n: crowd }))
   const green = route.attributes.greenery - fastest.attributes.greenery
-  if (green >= 5) gains.push(`${green} pts greener`)
+  if (green >= 5) gains.push(tr('trade.greener', { n: green }))
   return { cost, gains }
 }
 
@@ -98,12 +118,17 @@ export function reasonFor(route: Route, mood: Mood): string {
   const w = MOOD_BY_ID[mood].weights
   const attrs = route.attributes
   const parts: { label: string; value: number; contribution: number; weight: number }[] = [
-    { label: 'noise comfort', value: attrs.noise, contribution: attrs.noise * w.noise, weight: w.noise },
-    { label: 'crowd comfort', value: attrs.crowd, contribution: attrs.crowd * w.crowd, weight: w.crowd },
-    { label: 'short travel time', value: attrs.efficiency, contribution: attrs.efficiency * w.efficiency, weight: w.efficiency },
-    { label: 'greenery', value: attrs.greenery, contribution: attrs.greenery * w.greenery, weight: w.greenery },
+    { label: tr('why.noise'), value: attrs.noise, contribution: attrs.noise * w.noise, weight: w.noise },
+    { label: tr('why.crowd'), value: attrs.crowd, contribution: attrs.crowd * w.crowd, weight: w.crowd },
+    { label: tr('why.time'), value: attrs.efficiency, contribution: attrs.efficiency * w.efficiency, weight: w.efficiency },
+    { label: tr('why.greenery'), value: attrs.greenery, contribution: attrs.greenery * w.greenery, weight: w.greenery },
   ]
   parts.sort((a, b) => b.contribution - a.contribution)
   const top = parts[0]
-  return `${MOOD_BY_ID[mood].title} weighs ${top.label} most (${Math.round(top.weight * 100)}%), and this route rates ${band(top.value).toLowerCase()} on it.`
+  return tr('why.sentence', {
+    mood: MOOD_BY_ID[mood].title,
+    label: top.label,
+    pct: Math.round(top.weight * 100),
+    band: bandLabel(top.value).toLowerCase(),
+  })
 }

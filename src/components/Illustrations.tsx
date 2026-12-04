@@ -1,3 +1,5 @@
+import { tr } from '../i18n'
+
 function Pine({ x, y, s = 1, fill = '#243D31' }: { x: number; y: number; s?: number; fill?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} fill={fill}>
@@ -10,7 +12,7 @@ function Pine({ x, y, s = 1, fill = '#243D31' }: { x: number; y: number; s?: num
 /** Welcome hero: a quiet hillside with a winding path and a single destination pin. */
 export function ForestIllustration({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 360 340" className={className} role="img" aria-label="Rolling green hills with a winding path leading to a map pin">
+    <svg viewBox="0 0 360 340" className={className} role="img" aria-label={tr('art.hills')}>
       <defs>
         <clipPath id="qm-hero-clip">
           <circle cx="180" cy="170" r="140" />
@@ -57,7 +59,7 @@ export function RouteContrastIllustration({ className = '' }: { className?: stri
       viewBox="0 0 340 230"
       className={className}
       role="img"
-      aria-label="Two routes between the same places: a straight, fast one and a longer winding one through trees"
+      aria-label={tr('art.routes')}
     >
       <defs>
         <clipPath id="qm-intro-clip">
@@ -103,7 +105,7 @@ export function RouteContrastIllustration({ className = '' }: { className?: stri
 /** Arrival illustration: a quiet sun above gentle hills with a check mark. */
 export function ArrivalIllustration({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 220 220" className={className} role="img" aria-label="A calm landscape with a check mark">
+    <svg viewBox="0 0 220 220" className={className} role="img" aria-label={tr('art.arrival')}>
       <defs>
         <clipPath id="qm-arrive-clip">
           <circle cx="110" cy="110" r="100" />

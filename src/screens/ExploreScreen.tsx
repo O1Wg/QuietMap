@@ -6,7 +6,9 @@ import { MapLayout } from '../components/MapLayout'
 import { MapView } from '../components/MapView'
 import { MoodSwitcher } from '../components/MoodSwitcher'
 import { PlaceSelect } from '../components/PlaceSelect'
-import { DISTRICT_NAME, PLACES, PLACE_BY_ID } from '../data/places'
+import { LanguageToggle } from '../components/LanguageToggle'
+import { getDistrictName, PLACES, PLACE_BY_ID } from '../data/places'
+import { tr } from '../i18n'
 import type { Mood } from '../types'
 import { PLACE_ICON } from '../utils/display'
 
@@ -62,15 +64,16 @@ export function ExploreScreen({
 
   return (
     <MapLayout
-      label="Choose your route"
+      label={tr('explore.label')}
       topBar={
         <>
           <span className="pointer-events-auto">
-            <IconButton label="Back to mood selection" onClick={onBack}>
-              <ChevronLeft className="size-5" aria-hidden="true" />
+            <IconButton label={tr('explore.backToMood')} onClick={onBack}>
+              <ChevronLeft className="size-5 rtl:-scale-x-100" aria-hidden="true" />
             </IconButton>
           </span>
           <MoodSwitcher mood={mood} onChange={onMood} />
+          <LanguageToggle className="ms-auto" />
         </>
       }
       map={(insets) => (
@@ -87,8 +90,8 @@ export function ExploreScreen({
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5 pt-4 qm-scroll">
         <div>
-          <p className="m-0 text-xs font-semibold uppercase tracking-wider text-muted">{DISTRICT_NAME}</p>
-          <h1 className="m-0 mt-1 font-serif text-[1.6rem] font-semibold leading-tight">Where to?</h1>
+          <p className="m-0 text-xs font-semibold uppercase tracking-wider text-muted">{getDistrictName()}</p>
+          <h1 className="m-0 mt-1 font-serif text-[1.6rem] font-semibold leading-tight">{tr('explore.where')}</h1>
         </div>
 
         <PlaceSelect
@@ -115,14 +118,14 @@ export function ExploreScreen({
           ) : (
             <p className="m-0 text-sm text-muted">
               {active === 'origin'
-                ? 'Tap a place on the map to set your starting point.'
-                : 'Tap a place on the map, or use the list, to choose a destination.'}
+                ? tr('explore.tapStart')
+                : tr('explore.tapDest')}
             </p>
           )}
         </div>
 
         <Button disabled={!ready} onClick={onFind} icon={<Search className="size-5" aria-hidden="true" />}>
-          Find routes
+          {tr('explore.find')}
         </Button>
         <DemoNote />
       </div>

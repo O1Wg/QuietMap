@@ -2,6 +2,7 @@ import L from 'leaflet'
 import { Locate, Minus, Plus, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { DISTRICT_CENTER, GREEN_AREAS } from '../data/places'
+import { tr } from '../i18n'
 import type { Place } from '../types'
 import { placeIconSvg } from './pinIcons'
 import { IconButton } from './Button'
@@ -336,7 +337,7 @@ export function MapView({
 
   return (
     <div className="relative isolate h-full w-full" style={containerStyle}>
-      <div ref={containerRef} className="qm-schematic h-full w-full" role="application" aria-label="Interactive map of Al Malaz, Riyadh" />
+      <div ref={containerRef} className="qm-schematic h-full w-full" role="application" dir="ltr" aria-label={tr('map.label')} />
 
       {tilesFailed && (
         <div
@@ -344,19 +345,19 @@ export function MapView({
           className="pointer-events-none absolute left-1/2 top-20 z-[450] flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-paper px-4 py-2 text-xs font-medium text-forest shadow-soft"
         >
           <TriangleAlert className="size-4 shrink-0 text-sand-ink" aria-hidden="true" />
-          Map tiles unavailable. Showing a schematic view.
+          {tr('map.tilesFailed')}
         </div>
       )}
 
-      <div className="absolute right-4 z-[450] flex flex-col gap-2" style={{ top: controlsTop }}>
-        <IconButton label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
+      <div className="absolute end-4 z-[450] flex flex-col gap-2" style={{ top: controlsTop }}>
+        <IconButton label={tr('map.zoomIn')} onClick={() => mapRef.current?.zoomIn()}>
           <Plus className="size-5" aria-hidden="true" />
         </IconButton>
-        <IconButton label="Zoom out" onClick={() => mapRef.current?.zoomOut()}>
+        <IconButton label={tr('map.zoomOut')} onClick={() => mapRef.current?.zoomOut()}>
           <Minus className="size-5" aria-hidden="true" />
         </IconButton>
         <IconButton
-          label={follow ? 'Re-centre on my position' : 'Re-centre map'}
+          label={follow ? tr('map.recentreMe') : tr('map.recentre')}
           onClick={() => {
             const map = mapRef.current
             if (follow && position && map) centerOn(position, followZoom, true)

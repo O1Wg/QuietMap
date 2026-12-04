@@ -241,3 +241,19 @@ button {
   scrollbar-color: var(--color-sage) transparent;
   overscroll-behavior: contain;
 }
+
+/* ---------------------------------------------------------------------------
+   Arabic. Lora and Inter have no Arabic letters, so Noto fonts take over with the same roles
+   (Naskh for headings, Sans for the interface). Arabic letters join, so letter-spacing would
+   break words apart, and slanting them (italic) distorts them: both are switched off.
+--------------------------------------------------------------------------- */
+:root[lang='ar'] {
+  --font-serif: 'Noto Naskh Arabic Variable', 'Lora Variable', Georgia, serif;
+  --font-sans: 'Noto Sans Arabic Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+:root[lang='ar'] * {
+  letter-spacing: 0 !important;
+}
+:root[lang='ar'] .italic {
+  font-style: normal;
+}
