@@ -1,10 +1,11 @@
+import { tr } from '../i18n'
 import { IMPORTANCE_MAX, weightsFrom, type Importance } from '../data/moods'
 
 const ROWS = [
-  ['noise', 'Quiet streets', 'bg-forest'],
-  ['crowd', 'Fewer people', 'bg-sage'],
-  ['efficiency', 'Short time', 'bg-quiet'],
-  ['greenery', 'Greenery', 'bg-sand'],
+  ['noise', 'bg-forest'],
+  ['crowd', 'bg-sage'],
+  ['efficiency', 'bg-quiet'],
+  ['greenery', 'bg-sand'],
 ] as const
 
 interface WeightEditorProps {
@@ -19,22 +20,22 @@ export function WeightEditor({ value, onChange }: WeightEditorProps) {
 
   return (
     <fieldset className="m-0 mt-5 rounded-2xl bg-mist/70 p-4 animate-fade border-0">
-      <legend className="sr-only">How much does each thing matter to you?</legend>
-      <p className="m-0 mb-3 text-xs font-semibold uppercase tracking-wider text-muted">How much does each matter?</p>
+      <legend className="sr-only">{tr('editor.legend')}</legend>
+      <p className="m-0 mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{tr('editor.heading')}</p>
 
       <div className="flex h-2 overflow-hidden rounded-full bg-paper" aria-hidden="true">
-        {ROWS.map(([key, , color]) => (
+        {ROWS.map(([key, color]) => (
           <span key={key} style={{ width: `${shares[key] * 100}%` }} className={`${color} transition-[width] duration-200`} />
         ))}
       </div>
 
       <div className="mt-3 flex flex-col gap-3">
-        {ROWS.map(([key, label, color]) => (
+        {ROWS.map(([key, color]) => (
           <div key={key}>
             <div className="flex items-center justify-between text-[13px] text-forest">
               <label htmlFor={`w-${key}`} className="flex items-center gap-2 font-semibold">
                 <span className={`size-2 rounded-full ${color}`} aria-hidden="true" />
-                {label}
+                {tr(`editor.${key}`)}
               </label>
               <span className="tabular-nums text-muted" aria-hidden="true">
                 {Math.round(shares[key] * 100)}%
@@ -48,7 +49,7 @@ export function WeightEditor({ value, onChange }: WeightEditorProps) {
               step={1}
               value={value[key]}
               onChange={(e) => onChange({ ...value, [key]: Number(e.target.value) })}
-              aria-valuetext={`${value[key]} of ${IMPORTANCE_MAX}, ${Math.round(shares[key] * 100)} percent of your mood`}
+              aria-valuetext={tr('editor.valueText', { value: value[key], max: IMPORTANCE_MAX, pct: Math.round(shares[key] * 100) })}
               className="h-6 w-full accent-[#2e5e43]"
             />
           </div>
@@ -56,7 +57,7 @@ export function WeightEditor({ value, onChange }: WeightEditorProps) {
       </div>
 
       <p className="m-0 mt-2 text-xs text-muted" aria-live="polite">
-        {allZero ? 'Everything is set to zero, so all four count equally.' : 'Shares are scaled to 100% (rounded). Saved on this device.'}
+        {allZero ? tr('editor.allZero') : tr('editor.note')}
       </p>
     </fieldset>
   )

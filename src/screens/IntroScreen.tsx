@@ -4,6 +4,7 @@ import { DemoNote } from '../components/DemoNote'
 import { RouteContrastIllustration } from '../components/Illustrations'
 import { ScreenFrame } from '../components/ScreenFrame'
 import { StepDots } from '../components/StepDots'
+import { tr } from '../i18n'
 
 export function IntroScreen({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
   return (
@@ -14,14 +15,13 @@ export function IntroScreen({ onNext, onBack }: { onNext: () => void; onBack: ()
         <div className="flex flex-1 flex-col justify-center gap-8 py-8">
           <RouteContrastIllustration className="w-full" />
           <div className="animate-rise flex flex-col gap-3">
-            <h1 className="m-0 font-serif text-[1.9rem] font-semibold leading-tight">Comfort comes first.</h1>
+            <h1 className="m-0 font-serif text-[1.9rem] font-semibold leading-tight">{tr('intro.title')}</h1>
             <p className="m-0 text-base leading-relaxed text-muted">
-              Not every journey needs to be the fastest. Discover routes that match the way you want to travel.
+              {tr('intro.body')}
             </p>
           </div>
           <DemoNote>
-            QuietMap is a hackathon demo set in Al Malaz, Riyadh. Route comfort scores and the navigation movement are
-            simulated.
+            {tr('intro.demo')}
           </DemoNote>
         </div>
 
@@ -31,12 +31,12 @@ export function IntroScreen({ onNext, onBack }: { onNext: () => void; onBack: ()
             full={false}
             className="px-5"
             onClick={onBack}
-            icon={<ChevronLeft className="size-5" aria-hidden="true" />}
+            icon={<ChevronLeft className="size-5 rtl:-scale-x-100" aria-hidden="true" />}
           >
-            Back
+            {tr('common.back')}
           </Button>
-          <Button onClick={onNext} iconRight={<ArrowRight className="size-5" aria-hidden="true" />}>
-            Continue
+          <Button onClick={onNext} iconRight={<ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden="true" />}>
+            {tr('common.continue')}
           </Button>
         </div>
       </div>

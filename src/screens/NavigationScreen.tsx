@@ -18,6 +18,7 @@ import { Button } from '../components/Button'
 import { MapLayout } from '../components/MapLayout'
 import { MapView, type MapRoute } from '../components/MapView'
 import { PLACE_BY_ID } from '../data/places'
+import { tr } from '../i18n'
 import type { ManeuverType, Route } from '../types'
 import { ROUTE_STYLE } from '../utils/display'
 import { formatClock, formatDistance, formatDuration } from '../utils/format'
@@ -34,16 +35,18 @@ interface NavigationScreenProps {
 const SIM_SECONDS = 42
 const WALK_M_PER_MIN = 75
 
-const TURN: Record<ManeuverType, { text: string; icon: LucideIcon }> = {
-  left: { text: 'Turn left', icon: CornerUpLeft },
-  right: { text: 'Turn right', icon: CornerUpRight },
-  'slight-left': { text: 'Bear left', icon: ArrowUpLeft },
-  'slight-right': { text: 'Bear right', icon: ArrowUpRight },
-  'sharp-left': { text: 'Sharp left', icon: CornerUpLeft },
-  'sharp-right': { text: 'Sharp right', icon: CornerUpRight },
-  straight: { text: 'Continue straight', icon: ArrowUp },
-  uturn: { text: 'Make a U-turn', icon: Undo2 },
+/** Turn icons show the real direction, so they are not mirrored in right-to-left layouts. */
+const TURN_ICON: Record<ManeuverType, LucideIcon> = {
+  left: CornerUpLeft,
+  right: CornerUpRight,
+  'slight-left': ArrowUpLeft,
+  'slight-right': ArrowUpRight,
+  'sharp-left': CornerUpLeft,
+  'sharp-right': CornerUpRight,
+  straight: ArrowUp,
+  uturn: Undo2,
 }
+const turnText = (type: ManeuverType) => tr(`turn.${type}`)
 
 export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -112,15 +115,17 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
   const minutesLeft = remaining / WALK_M_PER_MIN
   const arriveBy = new Date(startedAt.current + route.durationMin * 60_000)
 
-  const turn = next.maneuver ? TURN[next.maneuver.type] : null
-  const BannerIcon = done ? Flag : (turn?.icon ?? Flag)
+  const turn = next.maneuver ? turnText(next.maneuver.type) : null
+  const BannerIcon = done ? Flag : (next.maneuver ? TURN_ICON[next.maneuver.type] : Flag)
   const bannerText = done
-    ? `You've arrived at ${destination.name}`
+    ? tr('nav.arrivedAt', { place: destination.name })
     : turn
-      ? `${turn.text}${next.maneuver?.name ? ` onto ${next.maneuver.name}` : ''}`
-      : `Continue to ${destination.name}`
+      ? next.maneuver?.name
+        ? tr('nav.onto', { turn, name: next.maneuver.name })
+        : turn
+      : tr('nav.continueTo', { place: destination.name })
   const bannerDistance = done ? '' : formatDistance(next.distanceTo)
-  const thenText = !done && following ? TURN[following.type].text.toLowerCase() : null
+  const thenText = !done && following ? turnText(following.type).toLowerCase() : null
 
   const mapRoutes = useMemo<MapRoute[]>(
     () => [{ id: route.id, points: toLatLngs(route.coords), color: style.color }],
@@ -129,7 +134,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
 
   return (
     <MapLayout
-      label="Navigation"
+      label={tr('nav.label')}
       stackTopBar
       topInset={isDesktop ? 120 : 164}
       topBar={
@@ -137,7 +142,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
           <div
             className="on-dark pointer-events-auto rounded-[22px] bg-forest px-4 py-3 text-ivory shadow-soft"
             role="group"
-            aria-label="Next direction"
+            aria-label={tr('nav.next')}
           >
             <div className="flex items-center gap-4">
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ivory/12">
@@ -145,16 +150,16 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
               </span>
               <div className="min-w-0 flex-1">
                 <p className="m-0 font-serif text-xl font-semibold leading-tight">{bannerText}</p>
-                {bannerDistance && <p className="m-0 mt-0.5 text-sm text-ivory/80">in {bannerDistance}</p>}
+                {bannerDistance && <p className="m-0 mt-0.5 text-sm text-ivory/80">{tr('nav.in', { dist: bannerDistance })}</p>}
               </div>
             </div>
             {thenText && (
-              <p className="m-0 mt-2 border-t border-ivory/15 pt-2 text-xs text-ivory/75">Then {thenText}</p>
+              <p className="m-0 mt-2 border-t border-ivory/15 pt-2 text-xs text-ivory/75">{tr('nav.then', { turn: thenText })}</p>
             )}
           </div>
           <p className="pointer-events-auto m-0 inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-forest shadow-soft">
             <FlaskConical className="size-3.5" aria-hidden="true" />
-            Demo: simulated navigation, not real GPS
+            {tr('nav.demo')}
           </p>
         </>
       }
@@ -181,13 +186,13 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
 
         <div>
           <div className="flex items-baseline justify-between text-xs font-semibold text-muted">
-            <span>{style.label} route</span>
-            <span>{Math.round(progress * 100)}% there</span>
+            <span>{tr('nav.routeLabel', { label: style.label })}</span>
+            <span>{tr('nav.there', { n: Math.round(progress * 100) })}</span>
           </div>
           <div
             className="mt-1.5 h-2 overflow-hidden rounded-full bg-mist"
             role="progressbar"
-            aria-label="Journey progress"
+            aria-label={tr('nav.progress')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
@@ -198,9 +203,9 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
 
         <dl className="m-0 grid grid-cols-3 gap-2 text-center">
           {[
-            ['Remaining', formatDistance(remaining)],
-            ['Time left', formatDuration(Math.ceil(minutesLeft))],
-            ['Arrive by', formatClock(arriveBy)],
+            [tr('nav.remaining'), formatDistance(remaining)],
+            [tr('nav.timeLeft'), formatDuration(Math.ceil(minutesLeft))],
+            [tr('nav.arriveBy'), formatClock(arriveBy)],
           ].map(([label, value]) => (
             <div key={label} className="rounded-2xl bg-paper px-2 py-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
               <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</dt>
@@ -210,14 +215,14 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
         </dl>
 
         {confirmEnd ? (
-          <div className="rounded-2xl bg-mist p-4 animate-fade" role="alertdialog" aria-label="End journey?">
-            <p className="m-0 text-sm font-semibold">End this journey?</p>
-            <p className="m-0 mt-1 text-sm text-muted">You'll return to the map.</p>
+          <div className="rounded-2xl bg-mist p-4 animate-fade" role="alertdialog" aria-label={tr('nav.endTitle')}>
+            <p className="m-0 text-sm font-semibold">{tr('nav.endAsk')}</p>
+            <p className="m-0 mt-1 text-sm text-muted">{tr('nav.endBody')}</p>
             <div className="mt-3 flex gap-3">
               <Button variant="secondary" onClick={() => setConfirmEnd(false)}>
-                Keep going
+                {tr('nav.keepGoing')}
               </Button>
-              <Button onClick={onEnd}>End journey</Button>
+              <Button onClick={onEnd}>{tr('nav.end')}</Button>
             </div>
           </div>
         ) : (
@@ -230,7 +235,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
               aria-pressed={paused}
               icon={paused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
             >
-              {paused ? 'Resume' : 'Pause'}
+              {paused ? tr('nav.resume') : tr('nav.pause')}
             </Button>
             <Button
               variant="secondary"
@@ -238,14 +243,14 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
               onClick={() => setConfirmEnd(true)}
               icon={<X className="size-5" aria-hidden="true" />}
             >
-              End journey
+              {tr('nav.end')}
             </Button>
           </div>
         )}
 
         <div className="flex items-center justify-between gap-3">
           <p className="m-0 text-xs leading-relaxed text-muted">
-            Simulated movement, sped up.
+            {tr('nav.sim')}
           </p>
           <button
             type="button"
@@ -254,7 +259,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-forest underline-offset-2 hover:bg-mist hover:underline disabled:opacity-40"
           >
             <FastForward className="size-4" aria-hidden="true" />
-            Skip to arrival
+            {tr('nav.skip')}
           </button>
         </div>
       </div>

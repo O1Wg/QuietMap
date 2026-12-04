@@ -55,7 +55,7 @@ export function MapLayout({ map, topBar, children, label, topInset = 72, stackTo
       <section
         ref={sheetRef}
         aria-label={label}
-        className="qm-scroll relative z-10 flex flex-col bg-ivory max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[60dvh] max-lg:rounded-t-[28px] max-lg:shadow-sheet lg:w-[440px] lg:shrink-0 lg:border-r lg:border-line lg:shadow-soft"
+        className="qm-scroll relative z-10 flex flex-col bg-ivory max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[60dvh] max-lg:rounded-t-[28px] max-lg:shadow-sheet lg:w-[440px] lg:shrink-0 lg:border-e lg:border-line lg:shadow-soft"
       >
         <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-forest/20 lg:hidden" aria-hidden="true" />
         {children}

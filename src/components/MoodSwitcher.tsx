@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { MOODS, MOOD_BY_ID } from '../data/moods'
+import { tr } from '../i18n'
 import type { Mood } from '../types'
 import { MOOD_ICON } from '../utils/display'
 
@@ -34,11 +35,11 @@ export function MoodSwitcher({ mood, onChange }: { mood: Mood; onChange: (m: Moo
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 items-center gap-2 rounded-full bg-forest pl-3 pr-3.5 text-sm font-semibold text-ivory shadow-soft transition hover:bg-forest-soft active:scale-[0.98] on-dark"
+        className="flex h-11 items-center gap-2 rounded-full bg-forest ps-3 pe-3.5 text-sm font-semibold text-ivory shadow-soft transition hover:bg-forest-soft active:scale-[0.98] on-dark"
       >
         <Icon className="size-[18px]" aria-hidden="true" />
         <span>
-          <span className="font-normal text-ivory/75">Mood: </span>
+          <span className="font-normal text-ivory/75">{tr('mood.label')}</span>
           {MOOD_BY_ID[mood].title}
         </span>
         <ChevronDown className={`size-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -48,8 +49,8 @@ export function MoodSwitcher({ mood, onChange }: { mood: Mood; onChange: (m: Moo
         <div
           id={listId}
           role="radiogroup"
-          aria-label="Change mood"
-          className="absolute left-0 top-[52px] z-[470] w-[min(300px,calc(100vw-2rem))] animate-fade rounded-2xl border border-line bg-paper p-2 shadow-soft"
+          aria-label={tr('mood.change')}
+          className="absolute start-0 top-[52px] z-[470] w-[min(300px,calc(100vw-2rem))] animate-fade rounded-2xl border border-line bg-paper p-2 shadow-soft"
         >
           {MOODS.map((m) => {
             const I = MOOD_ICON[m.id]
@@ -64,7 +65,7 @@ export function MoodSwitcher({ mood, onChange }: { mood: Mood; onChange: (m: Moo
                   onChange(m.id)
                   setOpen(false)
                 }}
-                className={`flex w-full min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-left transition ${
+                className={`flex w-full min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-start transition ${
                   selected ? 'bg-mist' : 'hover:bg-mist/60'
                 }`}
               >

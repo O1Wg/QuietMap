@@ -1,6 +1,8 @@
+import { tr } from '../i18n'
+
 export function StepDots({ current, total = 3 }: { current: number; total?: number }) {
   return (
-    <div className="flex items-center justify-center gap-2" role="img" aria-label={`Step ${current + 1} of ${total}`}>
+    <div className="flex items-center justify-center gap-2" role="img" aria-label={tr('common.step', { n: current + 1, total })}>
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}

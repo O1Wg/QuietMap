@@ -1,3 +1,4 @@
+import { tr, type MessageKey } from '../i18n'
 import type { MoodDefinition } from '../types'
 
 type Weights = MoodDefinition['weights']
@@ -7,37 +8,24 @@ type Weights = MoodDefinition['weights']
  * normalised attributes — see utils/scoring.ts. Moods describe the way a user wants
  * a journey to feel; they are preferences, not a psychological assessment.
  */
+/** Title and description are getters so they follow the current language. */
+const preset = (id: MoodDefinition['id'], weights: Weights): MoodDefinition => ({
+  id,
+  get title() {
+    return tr(`mood.${id}.title` as MessageKey)
+  },
+  get description() {
+    return tr(`mood.${id}.desc` as MessageKey)
+  },
+  weights,
+})
+
 export const MOODS: MoodDefinition[] = [
-  {
-    id: 'peaceful',
-    title: 'Peaceful',
-    description: 'Minimize noise and stimulation.',
-    weights: { noise: 0.4, crowd: 0.3, efficiency: 0.2, greenery: 0.1 },
-  },
-  {
-    id: 'solitude',
-    title: 'Solitude',
-    description: 'Prefer fewer people and less activity.',
-    weights: { noise: 0.25, crowd: 0.45, efficiency: 0.25, greenery: 0.05 },
-  },
-  {
-    id: 'scenic',
-    title: 'Scenic',
-    description: 'Prioritize greenery and pleasant surroundings.',
-    weights: { noise: 0.2, crowd: 0.1, efficiency: 0.1, greenery: 0.6 },
-  },
-  {
-    id: 'efficient',
-    title: 'Efficient',
-    description: 'Prioritize travel time while considering comfort.',
-    weights: { noise: 0.1, crowd: 0.1, efficiency: 0.7, greenery: 0.1 },
-  },
-  {
-    id: 'custom',
-    title: 'Custom',
-    description: 'Set how much each thing matters to you.',
-    weights: { noise: 0.4, crowd: 0.3, efficiency: 0.2, greenery: 0.1 },
-  },
+  preset('peaceful', { noise: 0.4, crowd: 0.3, efficiency: 0.2, greenery: 0.1 }),
+  preset('solitude', { noise: 0.25, crowd: 0.45, efficiency: 0.25, greenery: 0.05 }),
+  preset('scenic', { noise: 0.2, crowd: 0.1, efficiency: 0.1, greenery: 0.6 }),
+  preset('efficient', { noise: 0.1, crowd: 0.1, efficiency: 0.7, greenery: 0.1 }),
+  preset('custom', { noise: 0.4, crowd: 0.3, efficiency: 0.2, greenery: 0.1 }),
 ]
 
 export const MOOD_BY_ID = Object.fromEntries(MOODS.map((m) => [m.id, m])) as Record<

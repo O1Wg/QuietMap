@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useLang } from './i18n'
 import { readSharedTrip, tripUrl } from './utils/share'
 import { ArrivalScreen } from './screens/ArrivalScreen'
 import { ExploreScreen } from './screens/ExploreScreen'
@@ -15,6 +16,9 @@ import type { JourneySummary, Mood, Route, Screen } from './types'
  * All state lives here; screens are plain components that receive props.
  */
 export default function App() {
+  // The language is read here so a switch re-renders; the screen below is keyed by it, so every label
+  // (map pins included) is rebuilt. The state stays in this component, so no progress is lost.
+  const lang = useLang()
   // A shared link (?from=&to=&mood=) opens straight on the route comparison.
   const [shared] = useState(() => readSharedTrip())
   const [screen, setScreen] = useState<Screen>(shared ? 'routes' : 'welcome')
@@ -44,6 +48,7 @@ export default function App() {
     window.history.replaceState(null, '', tripUrl(trip))
   }, [current, originId, destinationId, activeMood])
 
+  const renderScreen = (): ReactNode => {
   switch (current) {
     case 'welcome':
       return <WelcomeScreen onNext={() => go('intro')} />
@@ -117,4 +122,7 @@ export default function App() {
         />
       )
   }
+  }
+
+  return <Fragment key={lang}>{renderScreen()}</Fragment>
 }

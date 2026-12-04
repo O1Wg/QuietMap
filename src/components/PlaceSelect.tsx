@@ -1,5 +1,6 @@
 import { ArrowUpDown, ChevronDown, Flag, Navigation2 } from 'lucide-react'
 import { PLACES } from '../data/places'
+import { tr } from '../i18n'
 
 interface PlaceSelectProps {
   originId: string | null
@@ -37,7 +38,7 @@ function Field({ id, label, value, placeholder, active, disabledId, onFocus, onC
         value={value ?? ''}
         onFocus={onFocus}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full cursor-pointer appearance-none truncate bg-transparent pr-7 text-[15px] font-semibold text-forest outline-none"
+        className="h-9 w-full cursor-pointer appearance-none truncate bg-transparent pe-7 text-[15px] font-semibold text-forest outline-none"
       >
         <option value="" disabled>
           {placeholder}
@@ -48,7 +49,7 @@ function Field({ id, label, value, placeholder, active, disabledId, onFocus, onC
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+      <ChevronDown className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
     </div>
   )
 }
@@ -69,7 +70,7 @@ export function PlaceSelect({
         <span className="grid size-6 place-items-center rounded-full bg-forest text-ivory">
           <Navigation2 className="size-3" />
         </span>
-        <span className="my-1 w-px flex-1 border-l-2 border-dotted border-forest/35" />
+        <span className="my-1 w-px flex-1 border-s-2 border-dotted border-forest/35" />
         <span className="grid size-6 place-items-center rounded-full bg-sand text-forest">
           <Flag className="size-3" />
         </span>
@@ -77,9 +78,9 @@ export function PlaceSelect({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Field
           id="qm-origin"
-          label="From"
+          label={tr('place.from')}
           value={originId}
-          placeholder="Choose a starting point"
+          placeholder={tr('place.chooseStart')}
           active={active === 'origin'}
           disabledId={destinationId}
           onFocus={() => onActive('origin')}
@@ -87,9 +88,9 @@ export function PlaceSelect({
         />
         <Field
           id="qm-destination"
-          label="To"
+          label={tr('place.to')}
           value={destinationId}
-          placeholder="Choose a destination"
+          placeholder={tr('place.chooseDest')}
           active={active === 'destination'}
           disabledId={originId}
           onFocus={() => onActive('destination')}
@@ -98,8 +99,8 @@ export function PlaceSelect({
       </div>
       <button
         type="button"
-        aria-label="Swap origin and destination"
-        title="Swap origin and destination"
+        aria-label={tr('place.swap')}
+        title={tr('place.swap')}
         disabled={!originId || !destinationId}
         onClick={onSwap}
         className="grid size-11 shrink-0 self-center place-items-center rounded-full border border-line bg-paper text-forest transition hover:bg-mist active:scale-95 disabled:opacity-40"

@@ -1,4 +1,5 @@
 import { MOOD_BY_ID } from '../data/moods'
+import { tr, type MessageKey } from '../i18n'
 import type { Mood, Route, RouteAttributes, ScoredRoute } from '../types'
 
 /** Weighted sum of the four normalised attributes → 0–100. */
@@ -42,3 +43,6 @@ export function band(value: number): 'Low' | 'Moderate' | 'High' {
   if (value >= 45) return 'Moderate'
   return 'Low'
 }
+
+/** `band` in the current language. */
+export const bandLabel = (value: number): string => tr(`band.${band(value)}` as MessageKey)

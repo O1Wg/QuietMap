@@ -2,7 +2,8 @@ import { Sparkles } from 'lucide-react'
 import type { Mood, Route, ScoredRoute } from '../types'
 import { explainRoute, reasonFor, ROUTE_STYLE, tradeOff } from '../utils/display'
 import { formatDistance, formatDuration } from '../utils/format'
-import { band } from '../utils/scoring'
+import { tr } from '../i18n'
+import { bandLabel } from '../utils/scoring'
 
 interface RouteCardProps {
   item: ScoredRoute
@@ -36,7 +37,7 @@ function ScoreRing({ score, color, label }: { score: number; color: string; labe
           {score}
         </text>
       </svg>
-      <span className="-mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">match</span>
+      <span className="-mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">{tr('card.match')}</span>
     </div>
   )
 }
@@ -48,7 +49,7 @@ function Attribute({ label, value, color }: { label: string; value: number; colo
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-mist" aria-hidden="true">
         <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${value}%`, background: color }} />
       </div>
-      <p className="m-0 mt-1 text-xs font-semibold text-forest">{band(value)}</p>
+      <p className="m-0 mt-1 text-xs font-semibold text-forest">{bandLabel(value)}</p>
     </div>
   )
 }
@@ -64,7 +65,7 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`w-full rounded-[20px] border-2 bg-paper p-4 text-left transition duration-200 active:scale-[0.99] ${
+      className={`w-full rounded-[20px] border-2 bg-paper p-4 text-start transition duration-200 active:scale-[0.99] ${
         selected ? 'border-forest shadow-soft' : 'border-line hover:border-sage'
       } ${hidden ? 'max-lg:hidden' : ''}`}
     >
@@ -78,7 +79,7 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
             {recommended && (
               <span className="inline-flex items-center gap-1 rounded-full bg-forest px-2.5 py-0.5 text-[11px] font-semibold text-ivory">
                 <Sparkles className="size-3" aria-hidden="true" />
-                Recommended
+                {tr('card.recommended')}
               </span>
             )}
           </div>
@@ -90,7 +91,7 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
             <span className="font-normal text-muted">{formatDistance(route.distanceM)}</span>
           </p>
         </div>
-        <ScoreRing score={score} color={style.color} label={`Mood match ${score} out of 100`} />
+        <ScoreRing score={score} color={style.color} label={tr('card.matchLabel', { n: score })} />
       </div>
 
       {trade && (
@@ -99,16 +100,16 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
           {trade.gains.length > 0 && (
             <span className="font-medium text-sage-ink">
               {trade.gains.join(' · ')}
-              <span className="font-normal text-muted"> than the fastest</span>
+              <span className="font-normal text-muted">{tr('trade.than')}</span>
             </span>
           )}
         </p>
       )}
 
       <div className="mt-3 flex gap-3">
-        <Attribute label="Noise comfort" value={route.attributes.noise} color={style.color} />
-        <Attribute label="Crowd comfort" value={route.attributes.crowd} color={style.color} />
-        <Attribute label="Nature" value={route.attributes.greenery} color={style.color} />
+        <Attribute label={tr('card.noise')} value={route.attributes.noise} color={style.color} />
+        <Attribute label={tr('card.crowd')} value={route.attributes.crowd} color={style.color} />
+        <Attribute label={tr('card.nature')} value={route.attributes.greenery} color={style.color} />
       </div>
 
       <p className={`m-0 mt-3 text-[13px] leading-relaxed text-muted ${selected ? '' : 'line-clamp-2'}`}>
@@ -117,7 +118,7 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
 
       {recommended && (
         <p className="m-0 mt-3 rounded-xl bg-mist px-3 py-2 text-xs leading-relaxed text-forest">
-          <span className="font-semibold">Why this one: </span>
+          <span className="font-semibold">{tr('card.why')}</span>
           {reasonFor(route, mood)}
         </p>
       )}
