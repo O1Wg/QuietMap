@@ -18,3 +18,9 @@ export function formatClock(date: Date): string {
   const locale = getLang() === 'ar' ? 'ar-SA-u-nu-latn' : []
   return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 }
+
+/** Short date in the current language, Western digits, e.g. "5 Dec" / "5 ديسمبر". */
+export function formatDate(ms: number): string {
+  const locale = getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : []
+  return new Date(ms).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+}

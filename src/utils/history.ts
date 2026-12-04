@@ -41,3 +41,24 @@ export function averageRating(walks: RatedWalk[]): number | null {
   if (!walks.length) return null
   return Math.round((walks.reduce((s, w) => s + w.rating, 0) / walks.length) * 10) / 10
 }
+
+export function clearWalks(): void {
+  try {
+    window.localStorage.removeItem(KEY)
+  } catch {
+    /* nothing to clear if storage is blocked */
+  }
+}
+
+/** The kind of route this person has rated highest on average. Needs at least two walks to say anything. */
+export function bestKind(walks: RatedWalk[]): { kind: string; avg: number } | null {
+  if (walks.length < 2) return null
+  const by = new Map<string, number[]>()
+  for (const w of walks) by.set(w.routeKind, [...(by.get(w.routeKind) ?? []), w.rating])
+  let best: { kind: string; avg: number } | null = null
+  for (const [kind, ratings] of by) {
+    const avg = ratings.reduce((s, r) => s + r, 0) / ratings.length
+    if (!best || avg > best.avg) best = { kind, avg }
+  }
+  return best && { kind: best.kind, avg: Math.round(best.avg * 10) / 10 }
+}

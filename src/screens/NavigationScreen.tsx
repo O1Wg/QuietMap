@@ -10,6 +10,8 @@ import {
   Pause,
   Play,
   Undo2,
+  Volume2,
+  VolumeX,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -24,6 +26,7 @@ import { ROUTE_STYLE } from '../utils/display'
 import { formatClock, formatDistance, formatDuration } from '../utils/format'
 import { buildPath, nextManeuver, pointAt, toLatLngs } from '../utils/geo'
 import { useMediaQuery } from '../utils/useMediaQuery'
+import { loadVoicePref, saveVoicePref, speak, stopSpeaking, voiceSupported } from '../utils/voice'
 
 interface NavigationScreenProps {
   route: Route
@@ -34,6 +37,8 @@ interface NavigationScreenProps {
 /** The whole simulated walk takes about this long, whatever the route length. */
 const SIM_SECONDS = 42
 const WALK_M_PER_MIN = 75
+/** A turn is announced once, when the walker comes this close to it. */
+const ANNOUNCE_M = 150
 
 /** Turn icons show the real direction, so they are not mirrored in right-to-left layouts. */
 const TURN_ICON: Record<ManeuverType, LucideIcon> = {
@@ -58,6 +63,9 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
   const [paused, setPaused] = useState(false)
   const [done, setDone] = useState(false)
   const [confirmEnd, setConfirmEnd] = useState(false)
+  const canSpeak = voiceSupported()
+  const [voiceOn, setVoiceOn] = useState(() => canSpeak && loadVoicePref())
+  const announced = useRef<unknown>(null)
   const distRef = useRef(0)
   const startedAt = useRef(Date.now())
 
@@ -126,6 +134,60 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
       : tr('nav.continueTo', { place: destination.name })
   const bannerDistance = done ? '' : formatDistance(next.distanceTo)
   const thenText = !done && following ? turnText(following.type).toLowerCase() : null
+
+  // --- voice guidance ----------------------------------------------------------------------
+  // Lower-case only the instruction, not a street name inside it.
+  const sayCurrent = () => {
+    const m = next.maneuver
+    const text = m
+      ? m.name
+        ? tr('nav.onto', { turn: turnText(m.type).toLowerCase(), name: m.name })
+        : turnText(m.type).toLowerCase()
+      : bannerText
+    speak(tr('voice.say', { dist: formatDistance(next.distanceTo), text }))
+  }
+
+  useEffect(() => {
+    if (!voiceOn) return
+    if (paused) {
+      stopSpeaking()
+      return
+    }
+    if (done) {
+      if (announced.current !== 'arrived') {
+        announced.current = 'arrived'
+        speak(tr('nav.arrivedAt', { place: destination.name }))
+      }
+      return
+    }
+    const m = next.maneuver
+    if (!m || announced.current === m || next.distanceTo > ANNOUNCE_M) return
+    announced.current = m // each turn is announced once
+    sayCurrent()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceOn, paused, done, next.maneuver, next.distanceTo])
+
+  // Stop talking when leaving the screen, except for the arrival line, which should finish.
+  useEffect(
+    () => () => {
+      if (announced.current !== 'arrived') stopSpeaking()
+    },
+    [],
+  )
+
+  const toggleVoice = () => {
+    const on = !voiceOn
+    setVoiceOn(on)
+    saveVoicePref(on)
+    if (!on) {
+      stopSpeaking()
+      return
+    }
+    if (next.maneuver && !done) {
+      announced.current = next.maneuver // confirm it works now, without repeating it a moment later
+      sayCurrent()
+    }
+  }
 
   const mapRoutes = useMemo<MapRoute[]>(
     () => [{ id: route.id, points: toLatLngs(route.coords), color: style.color }],
@@ -252,6 +314,18 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
           <p className="m-0 text-xs leading-relaxed text-muted">
             {tr('nav.sim')}
           </p>
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={toggleVoice}
+              aria-pressed={voiceOn}
+              aria-label={tr('voice.label')}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-forest transition hover:bg-mist"
+            >
+              {voiceOn ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+              {voiceOn ? tr('voice.on') : tr('voice.off')}
+            </button>
+          )}
           <button
             type="button"
             onClick={skipToArrival}

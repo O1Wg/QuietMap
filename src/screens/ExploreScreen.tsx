@@ -5,6 +5,7 @@ import { DemoNote } from '../components/DemoNote'
 import { MapLayout } from '../components/MapLayout'
 import { MapView } from '../components/MapView'
 import { MoodSwitcher } from '../components/MoodSwitcher'
+import { WalkHistory } from '../components/WalkHistory'
 import { PlaceSelect } from '../components/PlaceSelect'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { getDistrictName, PLACES, PLACE_BY_ID } from '../data/places'
@@ -127,6 +128,7 @@ export function ExploreScreen({
         <Button disabled={!ready} onClick={onFind} icon={<Search className="size-5" aria-hidden="true" />}>
           {tr('explore.find')}
         </Button>
+        <WalkHistory />
         <DemoNote />
       </div>
     </MapLayout>
