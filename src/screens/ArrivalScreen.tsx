@@ -8,19 +8,29 @@ import { MOOD_BY_ID } from '../data/moods'
 import { PLACE_BY_ID } from '../data/places'
 import type { JourneySummary, Mood } from '../types'
 import { formatDistance, formatDuration } from '../utils/format'
+import { averageRating, loadWalks, saveWalk, type RatedWalk } from '../utils/history'
 
 interface ArrivalScreenProps {
   mood: Mood
+  originId: string
   destinationId: string
+  routeKind: string
   summary: JourneySummary
   onReturn: () => void
 }
 
 const RATING_LABELS = ['Not calm', 'A little calm', 'Mostly calm', 'Calm', 'Very calm']
 
-export function ArrivalScreen({ mood, destinationId, summary, onReturn }: ArrivalScreenProps) {
+export function ArrivalScreen({ mood, originId, destinationId, routeKind, summary, onReturn }: ArrivalScreenProps) {
   const [rating, setRating] = useState(0)
+  const [walks, setWalks] = useState<RatedWalk[]>(() => loadWalks())
   const destination = PLACE_BY_ID[destinationId]
+  const average = averageRating(walks)
+
+  const rate = (value: number) => {
+    setRating(value)
+    setWalks(saveWalk({ from: originId, to: destinationId, mood, routeKind, rating: value, at: Date.now() }))
+  }
 
   return (
     <ScreenFrame>
@@ -63,7 +73,7 @@ export function ArrivalScreen({ mood, destinationId, summary, onReturn }: Arriva
                     role="radio"
                     aria-checked={rating === value}
                     aria-label={`${value} of 5: ${label}`}
-                    onClick={() => setRating(value)}
+                    onClick={() => rate(value)}
                     className="grid size-12 place-items-center rounded-full transition active:scale-90 hover:bg-mist"
                   >
                     <Leaf
@@ -77,6 +87,11 @@ export function ArrivalScreen({ mood, destinationId, summary, onReturn }: Arriva
             <p className="m-0 mt-1 min-h-5 text-sm text-muted" aria-live="polite">
               {rating ? `${RATING_LABELS[rating - 1]}. Thank you.` : 'Tap a leaf to rate.'}
             </p>
+            {average !== null && (
+              <p className="m-0 mt-1 text-xs text-muted">
+                {walks.length} rated {walks.length === 1 ? 'walk' : 'walks'} on this device · average {average} of 5 leaves
+              </p>
+            )}
           </fieldset>
         </div>
 
@@ -85,7 +100,7 @@ export function ArrivalScreen({ mood, destinationId, summary, onReturn }: Arriva
             Return to map
           </Button>
           <DemoNote className="text-left">
-            Demo: this journey and its scores were simulated. Your rating isn't saved anywhere.
+            Demo: this journey and its scores were simulated. Your rating is kept only on this device and never sent anywhere.
           </DemoNote>
         </div>
       </div>

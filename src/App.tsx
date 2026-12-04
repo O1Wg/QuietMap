@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { readSharedTrip, tripUrl } from './utils/share'
 import { ArrivalScreen } from './screens/ArrivalScreen'
 import { ExploreScreen } from './screens/ExploreScreen'
 import { IntroScreen } from './screens/IntroScreen'
@@ -14,10 +15,12 @@ import type { JourneySummary, Mood, Route, Screen } from './types'
  * All state lives here; screens are plain components that receive props.
  */
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('welcome')
-  const [mood, setMood] = useState<Mood | null>(null)
-  const [originId, setOriginId] = useState<string | null>('metro')
-  const [destinationId, setDestinationId] = useState<string | null>(null)
+  // A shared link (?from=&to=&mood=) opens straight on the route comparison.
+  const [shared] = useState(() => readSharedTrip())
+  const [screen, setScreen] = useState<Screen>(shared ? 'routes' : 'welcome')
+  const [mood, setMood] = useState<Mood | null>(shared?.mood ?? null)
+  const [originId, setOriginId] = useState<string | null>(shared?.from ?? 'metro')
+  const [destinationId, setDestinationId] = useState<string | null>(shared?.to ?? null)
   // Routes are computed on demand, so the journey carries the route it started with.
   const [journey, setJourney] = useState<(JourneySummary & { route: Route }) | null>(null)
 
@@ -34,6 +37,12 @@ export default function App() {
   let current: Screen = screen
   if (current === 'routes' && !(originId && destinationId)) current = 'explore'
   if ((current === 'navigation' || current === 'arrival') && !(route && journey)) current = 'explore'
+
+  // Keep the address bar a shareable link while comparing routes, and clean otherwise.
+  useEffect(() => {
+    const trip = current === 'routes' && originId && destinationId ? { from: originId, to: destinationId, mood: activeMood } : null
+    window.history.replaceState(null, '', tripUrl(trip))
+  }, [current, originId, destinationId, activeMood])
 
   switch (current) {
     case 'welcome':
@@ -94,7 +103,9 @@ export default function App() {
       return (
         <ArrivalScreen
           mood={activeMood}
+          originId={route.from}
           destinationId={route.to}
+          routeKind={route.kind}
           summary={journey}
           onReturn={() => {
             // the place we just reached becomes the next starting point

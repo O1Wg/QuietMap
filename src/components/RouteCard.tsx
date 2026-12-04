@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import type { Mood, Route, ScoredRoute } from '../types'
-import { explainRoute, reasonFor, ROUTE_STYLE } from '../utils/display'
+import { explainRoute, reasonFor, ROUTE_STYLE, tradeOff } from '../utils/display'
 import { formatDistance, formatDuration } from '../utils/format'
 import { band } from '../utils/scoring'
 
@@ -57,6 +57,7 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
   const { route, score, recommended } = item
   const style = ROUTE_STYLE[route.kind]
   const Icon = style.icon
+  const trade = tradeOff(route, fastest)
   return (
     <button
       type="button"
@@ -91,6 +92,18 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
         </div>
         <ScoreRing score={score} color={style.color} label={`Mood match ${score} out of 100`} />
       </div>
+
+      {trade && (
+        <p className="m-0 mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <span className="rounded-full bg-mist px-2.5 py-1 font-semibold text-forest">{trade.cost}</span>
+          {trade.gains.length > 0 && (
+            <span className="font-medium text-sage-ink">
+              {trade.gains.join(' · ')}
+              <span className="font-normal text-muted"> than the fastest</span>
+            </span>
+          )}
+        </p>
+      )}
 
       <div className="mt-3 flex gap-3">
         <Attribute label="Noise comfort" value={route.attributes.noise} color={style.color} />
