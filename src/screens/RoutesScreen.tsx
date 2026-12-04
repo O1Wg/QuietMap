@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronUp, Footprints, Hourglass, Share2 } from 'lucide-react'
+import { Bookmark, Check, ChevronLeft, ChevronUp, Footprints, Hourglass, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button, IconButton } from '../components/Button'
 import { DemoNote } from '../components/DemoNote'
@@ -15,6 +15,7 @@ import { ROUTE_STYLE } from '../utils/display'
 import { buildPath, pointAt, toLatLngs } from '../utils/geo'
 import { scoreRoutes } from '../utils/scoring'
 import { tripUrl } from '../utils/share'
+import { isSaved, toggleTrip } from '../utils/saved'
 
 // Fraction along each line where its name tag sits, so tags rarely overlap.
 const LABEL_AT = { fastest: 0.2, balanced: 0.4, limit: 0.5, tuned: 0.65, peaceful: 0.8 } as const
@@ -72,6 +73,9 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   const origin = PLACE_BY_ID[originId]
   const destination = PLACE_BY_ID[destinationId]
 
+  // Saved-ness depends on the mood too, so it is re-read on every render; `bump` just forces one after toggling.
+  const [, bump] = useState(0)
+  const saved = isSaved({ from: originId, to: destinationId, mood })
   const [copied, setCopied] = useState(false)
   const shareTrip = async () => {
     const link = tripUrl({ from: originId, to: destinationId, mood })
@@ -130,12 +134,25 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
           </div>
           <button
             type="button"
+            aria-label={saved ? tr('routes.unsaveLabel') : tr('routes.saveLabel')}
+            aria-pressed={saved}
+            onClick={() => {
+              toggleTrip({ from: originId, to: destinationId, mood })
+              bump((n) => n + 1)
+            }}
+            className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-xs sm:px-3 font-semibold text-forest transition hover:bg-mist"
+          >
+            <Bookmark className={`size-4 ${saved ? 'fill-sage' : ''}`} aria-hidden="true" />
+            <span className="hidden sm:inline">{saved ? tr('routes.saved') : tr('routes.save')}</span>
+          </button>
+          <button
+            type="button"
             aria-label={tr('routes.shareLabel')}
             onClick={shareTrip}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-forest transition hover:bg-mist"
+            className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-xs sm:px-3 font-semibold text-forest transition hover:bg-mist"
           >
             {copied ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
-            <span aria-live="polite">{copied ? tr('routes.copied') : tr('routes.share')}</span>
+            <span className="hidden sm:inline" aria-live="polite">{copied ? tr('routes.copied') : tr('routes.share')}</span>
           </button>
           <button
             type="button"
