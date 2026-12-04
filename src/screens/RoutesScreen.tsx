@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronUp, Footprints, Share2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronUp, Footprints, Hourglass, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button, IconButton } from '../components/Button'
 import { DemoNote } from '../components/DemoNote'
@@ -15,7 +15,7 @@ import { scoreRoutes } from '../utils/scoring'
 import { tripUrl } from '../utils/share'
 
 // Fraction along each line where its name tag sits, so tags rarely overlap.
-const LABEL_AT = { fastest: 0.2, balanced: 0.4, tuned: 0.6, peaceful: 0.8 } as const
+const LABEL_AT = { fastest: 0.2, balanced: 0.4, limit: 0.5, tuned: 0.65, peaceful: 0.8 } as const
 
 interface RoutesScreenProps {
   mood: Mood
@@ -28,7 +28,12 @@ interface RoutesScreenProps {
 
 export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, onStart }: RoutesScreenProps) {
   // Computed in the browser by A* over the walking network; the mood-tuned route changes with the mood.
-  const routes = useMemo(() => getRoutesBetween(originId, destinationId, mood), [originId, destinationId, mood])
+  // null = no limit. Otherwise the most extra minutes the user will accept over the fastest walk.
+  const [extraMin, setExtraMin] = useState<number | null>(null)
+  const routes = useMemo(
+    () => getRoutesBetween(originId, destinationId, mood, extraMin),
+    [originId, destinationId, mood, extraMin],
+  )
   const scored = useMemo(() => scoreRoutes(routes, mood), [routes, mood])
   // Best match first, so the recommendation is always at the top of the list.
   const ordered = useMemo(() => [...scored].sort((a, b) => b.score - a.score), [scored])
@@ -138,6 +143,52 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
           </button>
         </div>
 
+        <div className="px-5 pb-2">
+          {extraMin == null ? (
+            <button
+              type="button"
+              onClick={() => setExtraMin(6)}
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-3.5 text-xs font-semibold text-forest transition hover:bg-mist"
+            >
+              <Hourglass className="size-4" aria-hidden="true" />
+              Limit the extra time
+            </button>
+          ) : (
+            <div className="rounded-2xl bg-paper px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="extra-min" className="text-[13px] font-semibold text-forest">
+                  I'll accept up to <span className="font-serif text-base">+{extraMin} min</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setExtraMin(null)}
+                  className="text-xs font-semibold text-muted underline-offset-2 hover:underline"
+                >
+                  Remove limit
+                </button>
+              </div>
+              <input
+                id="extra-min"
+                type="range"
+                min={0}
+                max={20}
+                step={1}
+                value={extraMin}
+                onChange={(e) => {
+                  setPicked(null)
+                  setExtraMin(Number(e.target.value))
+                }}
+                aria-valuetext={`${extraMin} extra minutes`}
+                className="mt-2 h-6 w-full accent-[#2e5e43]"
+              />
+              <div className="flex justify-between text-[11px] text-muted" aria-hidden="true">
+                <span>Same time</span>
+                <span>+20 min</span>
+              </div>
+            </div>
+          )}
+        </div>
+
         <div
           role="radiogroup"
           aria-label="Route options"
@@ -156,7 +207,9 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
           ))}
           {routes.length === 1 && (
             <DemoNote className="pt-1">
-              The map data shows no quieter way between these two places, so only one route is offered.
+              {extraMin == null
+                ? 'The map data shows no quieter way between these two places, so only one route is offered.'
+                : `The map data shows no quieter way within +${extraMin} min. Try allowing a little more time.`}
             </DemoNote>
           )}
           <DemoNote className="pt-1" />

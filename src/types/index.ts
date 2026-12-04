@@ -1,7 +1,10 @@
 export type Mood = 'peaceful' | 'solitude' | 'scenic' | 'efficient'
 
-/** `tuned` is computed for the chosen mood; the other three are fixed styles. */
-export type RouteKind = 'fastest' | 'balanced' | 'peaceful' | 'tuned'
+/**
+ * `tuned` is computed for the chosen mood and `limit` for the extra minutes the user will accept;
+ * the other three are fixed styles.
+ */
+export type RouteKind = 'fastest' | 'balanced' | 'peaceful' | 'tuned' | 'limit'
 
 export type PlaceKind = 'transit' | 'park' | 'zoo' | 'garden' | 'health'
 
@@ -52,6 +55,8 @@ export interface Route {
   via: string | null
   /** the mood a `tuned` route was computed for */
   mood?: Mood
+  /** the extra minutes a `limit` route was allowed over the fastest walk */
+  limitMin?: number
   /** share of the walk (0-100) that follows secondary or primary roads */
   mainRoadPct?: number
   distanceM: number

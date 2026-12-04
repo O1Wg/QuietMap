@@ -1,6 +1,7 @@
 import {
   Flower2,
   Hospital,
+  Hourglass,
   Leaf,
   PawPrint,
   Scale,
@@ -41,6 +42,7 @@ export const ROUTE_STYLE: Record<
   balanced: { label: 'Balanced', color: '#8a6a3c', icon: Scale, tagline: 'Quiet streets' },
   peaceful: { label: 'Peaceful', color: '#2e5e43', icon: Leaf, tagline: 'Greenest path' },
   tuned: { label: 'Tuned for you', color: '#6c5a86', icon: SlidersHorizontal, tagline: 'Built for your mood' },
+  limit: { label: 'Within your limit', color: '#a0563a', icon: Hourglass, tagline: 'Calmest inside your time' },
 }
 
 /** How much of a route is on main roads, stated only when the route data carries it. */
@@ -63,6 +65,8 @@ export function explainRoute(route: Route, fastest: Route | undefined): string {
       return route.via
         ? `Detours through ${route.via} and calmer streets, ${extraText}.${mainRoadNote(route)} Park paths can have people.`
         : `Keeps to the quietest, greenest streets available, ${extraText}.${mainRoadNote(route)}`
+    case 'limit':
+      return `The calmest walk this map offers inside your +${route.limitMin ?? extra} min limit (this one is ${extraText}).${mainRoadNote(route)}`
     case 'tuned': {
       const mood = MOOD_BY_ID[route.mood ?? 'peaceful'].title.toLowerCase()
       return `Worked out street by street for your ${mood} mood, ${extraText}.${mainRoadNote(route)}${route.via ? ` It passes through ${route.via}.` : ''}`

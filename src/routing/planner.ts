@@ -225,7 +225,7 @@ function planStyles(fromId: string, toId: string): Planned | null {
       break
     }
   }
-  const order = { fastest: 0, balanced: 1, peaceful: 2, tuned: 3 } as const
+  const order = { fastest: 0, balanced: 1, peaceful: 2, tuned: 3, limit: 4 } as const
   routes.sort((a, b) => order[a.kind] - order[b.kind])
   const planned = { routes, edges, fastestLengthM, src: s.node, dst: t.node, from, to, snaps }
   planCache.set(key, planned)
@@ -237,7 +237,7 @@ function planStyles(fromId: string, toId: string): Planned | null {
  * app's own mood score, and keeps the winner. It is returned only when it follows different streets from the
  * fixed styles AND beats all of them, so it never adds noise to the comparison.
  */
-function planTuned(p: Planned, mood: Mood): Route | null {
+function planTuned(p: Planned, mood: Mood): { route: Route; edges: GraphEdge[] } | null {
   const w = MOOD_BY_ID[mood].weights
   let best: { path: PathResult; score: number } | null = null
   for (const k of [0.5, 1, 1.8]) {
@@ -250,14 +250,61 @@ function planTuned(p: Planned, mood: Mood): Route | null {
   const bestStyle = Math.max(...p.routes.map((r) => compatibility(r.attributes, mood)))
   const distinct = [...p.edges.values()].every((e) => similarity(best.path.edges, e) < 0.85)
   if (!distinct || best.score <= bestStyle) return null
-  return toRoute(`${p.from.id}__${p.to.id}__tuned__${mood}`, 'tuned', p.from, p.to, p.snaps, best.path, p.fastestLengthM, mood)
+  const route = toRoute(`${p.from.id}__${p.to.id}__tuned__${mood}`, 'tuned', p.from, p.to, p.snaps, best.path, p.fastestLengthM, mood)
+  return { route, edges: best.path.edges }
 }
 
-/** Routes between two places for a mood: the fixed styles, plus a route tuned for the mood when it adds something. */
-export function planRoutes(fromId: string | null, toId: string | null, mood: Mood): Route[] {
+/**
+ * The most comfortable route that adds no more than `extraMin` minutes to the fastest walk.
+ * Comfort here means the mood's own noise/crowd/greenery weights (a speed-first mood borrows the Peaceful ones,
+ * since "quietest within a budget" is meaningless if the mood only cares about time). The comfort weights are
+ * pushed harder step by step, and the candidate with the best comfort score inside the budget wins.
+ */
+function planLimit(p: Planned, mood: Mood, extraMin: number): { route: Route; edges: GraphEdge[] } | null {
+  const mw = MOOD_BY_ID[mood].weights
+  const comfortShare = mw.noise + mw.crowd + mw.greenery
+  const base = comfortShare >= 0.5 ? mw : STYLE_WEIGHTS.peaceful
+  const share = base.noise + base.crowd + base.greenery
+  const comfort = { noise: base.noise / share, crowd: base.crowd / share, greenery: base.greenery / share }
+  const budgetM = p.fastestLengthM + extraMin * WALK_M_PER_MIN
+  const ratio = budgetM / p.fastestLengthM
+  const comfortOf = (a: RouteAttributes) => comfort.noise * a.noise + comfort.crowd * a.crowd + comfort.greenery * a.greenery
+
+  let best: { path: PathResult; score: number } | null = null
+  for (const k of [1, 2.5, 6]) {
+    const w: Weights = { ...comfort, efficiency: 0.05 }
+    const r = withinDetour(p.src, p.dst, boost(w, k), ratio, p.fastestLengthM)
+    if (!r || sumLength(r.edges) > budgetM) continue
+    const score = comfortOf(attributesOf(r.edges, p.fastestLengthM))
+    if (!best || score > best.score) best = { path: r, score }
+  }
+  if (!best) return null
+  const route = toRoute(`${p.from.id}__${p.to.id}__limit__${mood}__${extraMin}`, 'limit', p.from, p.to, p.snaps, best.path, p.fastestLengthM, mood)
+  return { route: { ...route, limitMin: extraMin }, edges: best.path.edges }
+}
+
+/**
+ * Routes between two places for a mood: the fixed styles, plus a route tuned for the mood when it adds something.
+ * With `extraMin` set, routes that add more than that many minutes are dropped, and the most comfortable route
+ * inside the budget is added if it follows different streets from the ones already shown.
+ */
+export function planRoutes(fromId: string | null, toId: string | null, mood: Mood, extraMin: number | null = null): Route[] {
   if (!fromId || !toId || fromId === toId) return []
   const planned = planStyles(fromId, toId)
   if (!planned) return []
   const tuned = planTuned(planned, mood)
-  return tuned ? [...planned.routes, tuned] : planned.routes
+  const all = tuned ? [...planned.routes, tuned.route] : planned.routes
+  if (extraMin == null) return all
+
+  const fastestMin = planned.routes[0].durationMin
+  const within = all.filter((r) => r.kind === 'fastest' || r.durationMin - fastestMin <= extraMin)
+  const limit = planLimit(planned, mood, extraMin)
+  if (!limit) return within
+  // Add it only if it follows different streets from every route that is still shown.
+  const keptEdges = within.flatMap((r) => {
+    const e = r === tuned?.route ? tuned.edges : planned.edges.get(r.id)
+    return e ? [e] : []
+  })
+  const distinct = keptEdges.every((e) => similarity(limit.edges, e) < 0.9)
+  return distinct ? [...within, limit.route] : within
 }
