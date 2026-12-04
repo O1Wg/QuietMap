@@ -1,3 +1,4 @@
+import { getWalkSpeed } from '../routing/cost'
 import {
   ArrowUp,
   ArrowUpLeft,
@@ -36,7 +37,6 @@ interface NavigationScreenProps {
 
 /** The whole simulated walk takes about this long, whatever the route length. */
 const SIM_SECONDS = 42
-const WALK_M_PER_MIN = 75
 /** A turn is announced once, when the walker comes this close to it. */
 const ANNOUNCE_M = 150
 
@@ -120,7 +120,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
 
   const remaining = Math.max(0, path.total - travelled)
   const progress = path.total ? travelled / path.total : 0
-  const minutesLeft = remaining / WALK_M_PER_MIN
+  const minutesLeft = remaining / getWalkSpeed()
   const arriveBy = new Date(startedAt.current + route.durationMin * 60_000)
 
   const turn = next.maneuver ? turnText(next.maneuver.type) : null

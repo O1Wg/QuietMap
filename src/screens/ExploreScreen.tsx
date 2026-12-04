@@ -5,6 +5,7 @@ import { DemoNote } from '../components/DemoNote'
 import { MapLayout } from '../components/MapLayout'
 import { MapView } from '../components/MapView'
 import { MoodSwitcher } from '../components/MoodSwitcher'
+import { PaceToggle } from '../components/PaceToggle'
 import { SavedTrips } from '../components/SavedTrips'
 import { WalkHistory } from '../components/WalkHistory'
 import { PlaceSelect } from '../components/PlaceSelect'
@@ -129,6 +130,7 @@ export function ExploreScreen({
         <Button disabled={!ready} onClick={onFind} icon={<Search className="size-5" aria-hidden="true" />}>
           {tr('explore.find')}
         </Button>
+        <PaceToggle />
         <SavedTrips
           onOpen={(t) => {
             onMood(t.mood)

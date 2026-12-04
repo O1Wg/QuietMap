@@ -3,7 +3,7 @@ import { PLACE_BY_ID } from '../data/places'
 import type { Maneuver, ManeuverType, Mood, Place, Route, RouteAttributes } from '../types'
 import { distance } from '../utils/geo'
 import { compatibility } from '../utils/scoring'
-import { edgeCost, MAX_DETOUR, STYLE_WEIGHTS, WALK_M_PER_MIN, type Weights } from './cost'
+import { edgeCost, MAX_DETOUR, getWalkSpeed, STYLE_WEIGHTS, type Weights } from './cost'
 import { GRAPH, nearestNode, type GraphEdge } from './graph'
 import { shortestPath, type PathResult } from './search'
 
@@ -125,7 +125,7 @@ function toRoute(
     ...(mood ? { mood } : {}),
     mainRoadPct: Math.round((mainLen / len) * 100),
     distanceM,
-    durationMin: Math.max(1, Math.round(distanceM / WALK_M_PER_MIN)),
+    durationMin: Math.max(1, Math.round(distanceM / getWalkSpeed())),
     attributes: attributesOf(path.edges, fastestLengthM),
     safe: true,
     legalAccess: true,
@@ -178,7 +178,7 @@ const planCache = new Map<string, Planned>()
 
 /** The three fixed styles for a pair of places. They do not depend on mood, so they are cached. */
 function planStyles(fromId: string, toId: string): Planned | null {
-  const key = `${fromId}>${toId}`
+  const key = `${fromId}>${toId}@${getWalkSpeed()}`
   const hit = planCache.get(key)
   if (hit) return hit
   const from = PLACE_BY_ID[fromId]
@@ -266,7 +266,7 @@ function planLimit(p: Planned, mood: Mood, extraMin: number): { route: Route; ed
   const base = comfortShare >= 0.5 ? mw : STYLE_WEIGHTS.peaceful
   const share = base.noise + base.crowd + base.greenery
   const comfort = { noise: base.noise / share, crowd: base.crowd / share, greenery: base.greenery / share }
-  const budgetM = p.fastestLengthM + extraMin * WALK_M_PER_MIN
+  const budgetM = p.fastestLengthM + extraMin * getWalkSpeed()
   const ratio = budgetM / p.fastestLengthM
   const comfortOf = (a: RouteAttributes) => comfort.noise * a.noise + comfort.crowd * a.crowd + comfort.greenery * a.greenery
 

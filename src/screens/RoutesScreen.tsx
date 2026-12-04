@@ -4,6 +4,7 @@ import { Button, IconButton } from '../components/Button'
 import { DemoNote } from '../components/DemoNote'
 import { MapLayout } from '../components/MapLayout'
 import { MapView, type MapRoute } from '../components/MapView'
+import { PaceToggle } from '../components/PaceToggle'
 import { MoodSwitcher } from '../components/MoodSwitcher'
 import { RouteCard } from '../components/RouteCard'
 import { MOOD_BY_ID } from '../data/moods'
@@ -15,6 +16,7 @@ import { ROUTE_STYLE } from '../utils/display'
 import { buildPath, pointAt, toLatLngs } from '../utils/geo'
 import { scoreRoutes } from '../utils/scoring'
 import { tripUrl } from '../utils/share'
+import { getPace } from '../utils/pace'
 import { isSaved, toggleTrip } from '../utils/saved'
 
 // Fraction along each line where its name tag sits, so tags rarely overlap.
@@ -35,10 +37,13 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   const [extraMin, setExtraMin] = useState<number | null>(null)
   // The custom mood's weights can change without `mood` changing, so they are part of what routes depend on.
   const weightsKey = JSON.stringify(MOOD_BY_ID[mood].weights)
+  // Changing pace changes every duration, so routes are rebuilt (tick forces the re-render).
+  const [paceTick, setPaceTick] = useState(0)
+  const pace = `${getPace()}-${paceTick}`
   const routes = useMemo(
     () => getRoutesBetween(originId, destinationId, mood, extraMin),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [originId, destinationId, mood, extraMin, weightsKey],
+    [originId, destinationId, mood, extraMin, weightsKey, pace],
   )
   const scored = useMemo(() => scoreRoutes(routes, mood), [routes, mood])
   // Best match first, so the recommendation is always at the top of the list.
@@ -163,6 +168,10 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
           >
             <ChevronUp className={`size-5 transition ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
+        </div>
+
+        <div className="px-5 pb-2">
+          <PaceToggle onChange={() => { setPicked(null); setPaceTick((n) => n + 1) }} />
         </div>
 
         <div className="px-5 pb-2">
