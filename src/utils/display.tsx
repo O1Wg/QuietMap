@@ -70,6 +70,29 @@ export function explainRoute(route: Route, fastest: Route | undefined): string {
   }
 }
 
+/**
+ * The trade in one line against the fastest walk: what it costs and what you gain.
+ * Returns null for the fastest route itself, or when there is nothing honest to say.
+ */
+export function tradeOff(route: Route, fastest: Route | undefined): { cost: string; gains: string[] } | null {
+  if (!fastest || route.id === fastest.id) return null
+  const extra = Math.round(route.durationMin - fastest.durationMin)
+  const cost = extra > 0 ? `+${extra} min` : extra < 0 ? `${-extra} min faster` : 'Same time'
+
+  const gains: string[] = []
+  if (route.mainRoadPct != null && fastest.mainRoadPct != null) {
+    const drop = fastest.mainRoadPct - route.mainRoadPct
+    if (drop >= 5) gains.push(`${drop}% less on main roads`)
+  }
+  const noise = route.attributes.noise - fastest.attributes.noise
+  if (noise >= 5) gains.push(`${noise} pts quieter`)
+  const crowd = route.attributes.crowd - fastest.attributes.crowd
+  if (crowd >= 5) gains.push(`${crowd} pts less crowded`)
+  const green = route.attributes.greenery - fastest.attributes.greenery
+  if (green >= 5) gains.push(`${green} pts greener`)
+  return { cost, gains }
+}
+
 /** Why a route scores well for the chosen mood: the attribute contributing the most. */
 export function reasonFor(route: Route, mood: Mood): string {
   const w = MOOD_BY_ID[mood].weights

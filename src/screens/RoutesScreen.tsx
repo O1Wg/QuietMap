@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronUp, Footprints } from 'lucide-react'
+import { Check, ChevronLeft, ChevronUp, Footprints, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button, IconButton } from '../components/Button'
 import { DemoNote } from '../components/DemoNote'
@@ -12,6 +12,7 @@ import type { Mood, Route } from '../types'
 import { ROUTE_STYLE } from '../utils/display'
 import { buildPath, pointAt, toLatLngs } from '../utils/geo'
 import { scoreRoutes } from '../utils/scoring'
+import { tripUrl } from '../utils/share'
 
 // Fraction along each line where its name tag sits, so tags rarely overlap.
 const LABEL_AT = { fastest: 0.2, balanced: 0.4, tuned: 0.6, peaceful: 0.8 } as const
@@ -61,6 +62,18 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   const origin = PLACE_BY_ID[originId]
   const destination = PLACE_BY_ID[destinationId]
 
+  const [copied, setCopied] = useState(false)
+  const shareTrip = async () => {
+    const link = tripUrl({ from: originId, to: destinationId, mood })
+    try {
+      await navigator.clipboard.writeText(link)
+    } catch {
+      window.prompt('Copy this link', link) // clipboard blocked: let them copy by hand
+    }
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2000)
+  }
+
   const changeMood = (m: Mood) => {
     setPicked(null)
     onMood(m)
@@ -105,6 +118,15 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
               {origin.name} <span className="text-muted">to</span> {destination.name}
             </h1>
           </div>
+          <button
+            type="button"
+            aria-label="Copy a link to this trip"
+            onClick={shareTrip}
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-forest transition hover:bg-mist"
+          >
+            {copied ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
+            <span aria-live="polite">{copied ? 'Link copied' : 'Share'}</span>
+          </button>
           <button
             type="button"
             aria-label={expanded ? 'Show fewer routes' : 'Show all routes'}
