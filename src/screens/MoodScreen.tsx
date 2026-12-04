@@ -1,9 +1,11 @@
 import { ArrowRight, ChevronLeft } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '../components/Button'
 import { MoodCard } from '../components/MoodCard'
 import { ScreenFrame } from '../components/ScreenFrame'
 import { StepDots } from '../components/StepDots'
-import { MOODS } from '../data/moods'
+import { WeightEditor } from '../components/WeightEditor'
+import { getCustomImportance, MOODS, setCustomImportance, type Importance } from '../data/moods'
 import type { Mood } from '../types'
 
 interface MoodScreenProps {
@@ -22,6 +24,7 @@ const WEIGHT_LABELS = [
 
 export function MoodScreen({ mood, onSelect, onNext, onBack }: MoodScreenProps) {
   const selected = MOODS.find((m) => m.id === mood)
+  const [importance, setImportance] = useState<Importance>(() => getCustomImportance())
   return (
     <ScreenFrame>
       <div className="flex flex-1 flex-col animate-fade">
@@ -36,12 +39,24 @@ export function MoodScreen({ mood, onSelect, onNext, onBack }: MoodScreenProps) 
 
         <div role="radiogroup" aria-label="Journey mood" className="mt-6 grid grid-cols-2 gap-3">
           {MOODS.map((m) => (
-            <MoodCard key={m.id} mood={m} selected={m.id === mood} onSelect={() => onSelect(m.id)} />
+            <div key={m.id} className={m.id === 'custom' ? 'col-span-2 [&>button]:min-h-0 [&>button]:w-full' : ''}>
+              <MoodCard mood={m} selected={m.id === mood} onSelect={() => onSelect(m.id)} />
+            </div>
           ))}
         </div>
 
+        {mood === 'custom' && (
+          <WeightEditor
+            value={importance}
+            onChange={(next) => {
+              setCustomImportance(next)
+              setImportance(next)
+            }}
+          />
+        )}
+
         <div className="mt-5 min-h-[76px]" aria-live="polite">
-          {selected ? (
+          {mood === 'custom' ? null : selected ? (
             <div className="rounded-2xl bg-mist/70 p-4 animate-fade">
               <p className="m-0 mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
                 What {selected.title} weighs

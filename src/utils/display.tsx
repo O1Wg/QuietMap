@@ -23,6 +23,7 @@ export const MOOD_ICON: Record<Mood, LucideIcon> = {
   solitude: UserRound,
   scenic: Trees,
   efficient: Timer,
+  custom: SlidersHorizontal,
 }
 
 export const PLACE_ICON: Record<PlaceKind, LucideIcon> = {

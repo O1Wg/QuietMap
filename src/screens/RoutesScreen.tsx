@@ -6,6 +6,7 @@ import { MapLayout } from '../components/MapLayout'
 import { MapView, type MapRoute } from '../components/MapView'
 import { MoodSwitcher } from '../components/MoodSwitcher'
 import { RouteCard } from '../components/RouteCard'
+import { MOOD_BY_ID } from '../data/moods'
 import { PLACE_BY_ID } from '../data/places'
 import { getRoutesBetween } from '../data/routes'
 import type { Mood, Route } from '../types'
@@ -30,9 +31,12 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   // Computed in the browser by A* over the walking network; the mood-tuned route changes with the mood.
   // null = no limit. Otherwise the most extra minutes the user will accept over the fastest walk.
   const [extraMin, setExtraMin] = useState<number | null>(null)
+  // The custom mood's weights can change without `mood` changing, so they are part of what routes depend on.
+  const weightsKey = JSON.stringify(MOOD_BY_ID[mood].weights)
   const routes = useMemo(
     () => getRoutesBetween(originId, destinationId, mood, extraMin),
-    [originId, destinationId, mood, extraMin],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [originId, destinationId, mood, extraMin, weightsKey],
   )
   const scored = useMemo(() => scoreRoutes(routes, mood), [routes, mood])
   // Best match first, so the recommendation is always at the top of the list.

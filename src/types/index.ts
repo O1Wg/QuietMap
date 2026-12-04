@@ -1,4 +1,5 @@
-export type Mood = 'peaceful' | 'solitude' | 'scenic' | 'efficient'
+/** The four presets, plus `custom`: weights the user sets themselves (see data/moods.ts). */
+export type Mood = 'peaceful' | 'solitude' | 'scenic' | 'efficient' | 'custom'
 
 /**
  * `tuned` is computed for the chosen mood and `limit` for the extra minutes the user will accept;
