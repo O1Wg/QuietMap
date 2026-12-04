@@ -23,7 +23,13 @@ export function saveVoicePref(on: boolean): void {
   }
 }
 
+let clip: HTMLAudioElement | null = null
+
 export function stopSpeaking(): void {
+  if (clip) {
+    clip.pause()
+    clip = null
+  }
   if (voiceSupported()) window.speechSynthesis.cancel()
 }
 
@@ -36,4 +42,21 @@ export function speak(text: string): void {
   utterance.lang = getLang() === 'ar' ? 'ar-SA' : 'en-US'
   utterance.rate = 0.95
   synth.speak(utterance)
+}
+
+/**
+ * Plays a pre-recorded clip from `public/voice/` and falls back to the browser voice with `fallbackText`
+ * when the file is missing or can't be played, so the app works with or without recordings.
+ */
+export function speakClip(name: string, fallbackText: string): void {
+  stopSpeaking()
+  const audio = new Audio(`${import.meta.env.BASE_URL}voice/${getLang()}/${name}.mp3`)
+  clip = audio
+  const fallback = () => {
+    if (clip !== audio) return // stopped or replaced meanwhile
+    clip = null
+    speak(fallbackText)
+  }
+  audio.addEventListener('error', fallback, { once: true })
+  audio.play().catch(fallback)
 }

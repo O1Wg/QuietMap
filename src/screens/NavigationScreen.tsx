@@ -20,7 +20,7 @@ import { ROUTE_STYLE, TURN_ICON } from '../utils/display'
 import { formatClock, formatDistance, formatDuration } from '../utils/format'
 import { buildPath, nextManeuver, pointAt, toLatLngs } from '../utils/geo'
 import { useMediaQuery } from '../utils/useMediaQuery'
-import { loadVoicePref, saveVoicePref, speak, stopSpeaking, voiceSupported } from '../utils/voice'
+import { loadVoicePref, saveVoicePref, speak, speakClip, stopSpeaking, voiceSupported } from '../utils/voice'
 
 interface NavigationScreenProps {
   route: Route
@@ -138,7 +138,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
     if (done) {
       if (announced.current !== 'arrived') {
         announced.current = 'arrived'
-        speak(tr('nav.arrivedAt', { place: destination.name }))
+        speakClip(`arrived-${destination.id}`, tr('nav.arrivedAt', { place: destination.name }))
       }
       return
     }
