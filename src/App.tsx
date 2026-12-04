@@ -1,14 +1,28 @@
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useLang } from './i18n'
 import { readSharedTrip, tripUrl } from './utils/share'
-import { ArrivalScreen } from './screens/ArrivalScreen'
-import { ExploreScreen } from './screens/ExploreScreen'
 import { IntroScreen } from './screens/IntroScreen'
 import { MoodScreen } from './screens/MoodScreen'
-import { NavigationScreen } from './screens/NavigationScreen'
-import { RoutesScreen } from './screens/RoutesScreen'
 import { WelcomeScreen } from './screens/WelcomeScreen'
 import type { JourneySummary, Mood, Route, Screen } from './types'
+
+// The map, the walking network and the router are large, so those screens load when first needed.
+const loaders = {
+  explore: () => import('./screens/ExploreScreen'),
+  routes: () => import('./screens/RoutesScreen'),
+  navigation: () => import('./screens/NavigationScreen'),
+  arrival: () => import('./screens/ArrivalScreen'),
+}
+const ExploreScreen = lazy(() => loaders.explore().then((m) => ({ default: m.ExploreScreen })))
+const RoutesScreen = lazy(() => loaders.routes().then((m) => ({ default: m.RoutesScreen })))
+const NavigationScreen = lazy(() => loaders.navigation().then((m) => ({ default: m.NavigationScreen })))
+const ArrivalScreen = lazy(() => loaders.arrival().then((m) => ({ default: m.ArrivalScreen })))
+
+// Once the first screen has shown, fetch the rest quietly so later steps (and offline use) are instant.
+if (typeof window !== 'undefined') {
+  const prefetch = () => Object.values(loaders).forEach((load) => void load().catch(() => undefined))
+  window.addEventListener('load', () => (window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500)))(prefetch))
+}
 
 /**
  * Application flow:
@@ -124,5 +138,9 @@ export default function App() {
   }
   }
 
-  return <Fragment key={lang}>{renderScreen()}</Fragment>
+  return (
+    <Fragment key={lang}>
+      <Suspense fallback={<div className="min-h-dvh bg-ivory" aria-busy="true" />}>{renderScreen()}</Suspense>
+    </Fragment>
+  )
 }
