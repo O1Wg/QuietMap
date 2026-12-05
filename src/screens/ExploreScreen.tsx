@@ -6,6 +6,7 @@ import { MapLayout } from '../components/MapLayout'
 import { MapView } from '../components/MapView'
 import { MoodSwitcher } from '../components/MoodSwitcher'
 import { UnitsToggle } from '../components/UnitsToggle'
+import { EraseData } from '../components/EraseData'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { CalmToggle } from '../components/CalmToggle'
 import { PaceToggle } from '../components/PaceToggle'
@@ -137,6 +138,7 @@ export function ExploreScreen({
         <UnitsToggle />
         <CalmToggle />
         <ThemeToggle />
+        <EraseData />
         <SavedTrips
           onOpen={(t) => {
             onMood(t.mood)
