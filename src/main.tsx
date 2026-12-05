@@ -8,10 +8,13 @@ import '@fontsource-variable/noto-naskh-arabic'
 import './styles/index.css'
 import './utils/theme' // applies the saved or system appearance before the first paint
 import App from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )
 

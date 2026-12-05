@@ -5,6 +5,7 @@ import { Directions } from '../components/Directions'
 import { DemoNote } from '../components/DemoNote'
 import { MapLayout } from '../components/MapLayout'
 import { MapView, type MapRoute } from '../components/MapView'
+import { UnitsToggle } from '../components/UnitsToggle'
 import { PaceToggle } from '../components/PaceToggle'
 import { MoodSwitcher } from '../components/MoodSwitcher'
 import { RouteCard } from '../components/RouteCard'
@@ -86,8 +87,14 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   const shareTrip = async () => {
     const link = tripUrl({ from: originId, to: destinationId, mood })
     try {
+      // On phones this opens the system share sheet (messages, WhatsApp, ...); elsewhere the link is copied.
+      if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
+        await navigator.share({ title: 'QuietMap', text: `${origin.name} ${tr('routes.to')} ${destination.name}`, url: link })
+        return
+      }
       await navigator.clipboard.writeText(link)
-    } catch {
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return // the share sheet was closed: nothing to do
       window.prompt(tr('routes.copyPrompt'), link) // clipboard blocked: let them copy by hand
     }
     setCopied(true)
@@ -173,6 +180,9 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
 
         <div className="px-5 pb-2">
           <PaceToggle onChange={() => { setPicked(null); setPaceTick((n) => n + 1) }} />
+          <div className="mt-2">
+            <UnitsToggle onChange={() => setPaceTick((n) => n + 1)} />
+          </div>
         </div>
 
         <div className="px-5 pb-2">

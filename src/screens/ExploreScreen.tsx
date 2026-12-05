@@ -5,6 +5,7 @@ import { DemoNote } from '../components/DemoNote'
 import { MapLayout } from '../components/MapLayout'
 import { MapView } from '../components/MapView'
 import { MoodSwitcher } from '../components/MoodSwitcher'
+import { UnitsToggle } from '../components/UnitsToggle'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { CalmToggle } from '../components/CalmToggle'
 import { PaceToggle } from '../components/PaceToggle'
@@ -133,6 +134,7 @@ export function ExploreScreen({
           {tr('explore.find')}
         </Button>
         <PaceToggle />
+        <UnitsToggle />
         <CalmToggle />
         <ThemeToggle />
         <SavedTrips
