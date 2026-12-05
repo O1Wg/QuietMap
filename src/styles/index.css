@@ -291,3 +291,22 @@ html[data-calm='on'] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Skip link: hidden until it gets keyboard focus, then the first thing on the page. */
+.skip-link {
+  position: fixed;
+  inset-inline-start: 12px;
+  top: -64px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-forest);
+  color: var(--color-ivory);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s;
+}
+.skip-link:focus {
+  top: 12px;
+}

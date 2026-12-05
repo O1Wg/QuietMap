@@ -1,5 +1,5 @@
 import { Fragment, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
-import { useLang } from './i18n'
+import { tr, useLang } from './i18n'
 import { readSharedTrip, tripUrl } from './utils/share'
 import { IntroScreen } from './screens/IntroScreen'
 import { MoodScreen } from './screens/MoodScreen'
@@ -140,6 +140,9 @@ export default function App() {
 
   return (
     <Fragment key={lang}>
+      <a href="#main-content" className="skip-link">
+        {tr('a11y.skip')}
+      </a>
       <Suspense fallback={<div className="min-h-dvh bg-ivory" aria-busy="true" />}>{renderScreen()}</Suspense>
     </Fragment>
   )
