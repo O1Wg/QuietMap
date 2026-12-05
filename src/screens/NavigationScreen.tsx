@@ -5,6 +5,7 @@ import {
   FlaskConical,
   Pause,
   Play,
+  Vibrate,
   Volume2,
   VolumeX,
   X,
@@ -20,6 +21,7 @@ import { ROUTE_STYLE, TURN_ICON } from '../utils/display'
 import { formatClock, formatDistance, formatDuration } from '../utils/format'
 import { buildPath, nextManeuver, pointAt, toLatLngs } from '../utils/geo'
 import { useMediaQuery } from '../utils/useMediaQuery'
+import { buzzArrive, buzzTurn, hapticsSupported, loadHapticsPref, saveHapticsPref } from '../utils/haptics'
 import { loadVoicePref, saveVoicePref, speak, speakClip, stopSpeaking, voiceSupported } from '../utils/voice'
 
 interface NavigationScreenProps {
@@ -48,6 +50,9 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
   const canSpeak = voiceSupported()
   const [voiceOn, setVoiceOn] = useState(() => canSpeak && loadVoicePref())
   const announced = useRef<unknown>(null)
+  const canBuzz = hapticsSupported()
+  const [buzzOn, setBuzzOn] = useState(() => canBuzz && loadHapticsPref())
+  const buzzed = useRef<unknown>(null)
   const distRef = useRef(0)
   const startedAt = useRef(Date.now())
 
@@ -148,6 +153,22 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
     sayCurrent()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voiceOn, paused, done, next.maneuver, next.distanceTo])
+
+  // Vibration cue: one pulse when a turn is close, three when you arrive. Each happens once.
+  useEffect(() => {
+    if (!buzzOn || paused) return
+    if (done) {
+      if (buzzed.current !== 'arrived') {
+        buzzed.current = 'arrived'
+        buzzArrive()
+      }
+      return
+    }
+    const m = next.maneuver
+    if (!m || buzzed.current === m || next.distanceTo > ANNOUNCE_M) return
+    buzzed.current = m
+    buzzTurn()
+  }, [buzzOn, paused, done, next.maneuver, next.distanceTo])
 
   // Stop talking when leaving the screen, except for the arrival line, which should finish.
   useEffect(
@@ -296,6 +317,23 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
           <p className="m-0 text-xs leading-relaxed text-muted">
             {tr('nav.sim')}
           </p>
+          {canBuzz && (
+            <button
+              type="button"
+              onClick={() => {
+                const on = !buzzOn
+                setBuzzOn(on)
+                saveHapticsPref(on)
+                if (on) buzzTurn() // confirm it works
+              }}
+              aria-pressed={buzzOn}
+              aria-label={tr('haptics.label')}
+              title={tr('haptics.label')}
+              className={`grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-mist ${buzzOn ? 'text-forest' : 'text-muted'}`}
+            >
+              <Vibrate className={`size-4 ${buzzOn ? '' : 'opacity-50'}`} aria-hidden="true" />
+            </button>
+          )}
           {canSpeak && (
             <button
               type="button"
