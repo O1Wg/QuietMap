@@ -6,6 +6,7 @@ import '@fontsource-variable/lora/wght-italic.css'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-naskh-arabic'
 import './styles/index.css'
+import './utils/theme' // applies the saved or system appearance before the first paint
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(
