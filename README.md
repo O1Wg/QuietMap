@@ -218,7 +218,7 @@ and air quality in Al Malaz; your position is not sent.
    all of those for your mood. The best match is pre-selected and tagged *Recommended*. **Switch mood from the chip
    and watch the routes and the recommendation change.** Tap a card (or a line on the map) to highlight a different
    route. Where the map has no quieter way, fewer routes are shown and the screen says so.
-5. **Navigation** – a simulated walker follows the route (~40 s). Pause/resume, end the journey, or use
+5. **Navigation** – a simulated walker follows the route (about 2 minutes). Pause/resume, end the journey, or use
    **Skip to arrival**.
    **Use my location** switches from the simulated walker to your real GPS position: progress follows where you actually
    are on the route, you are told if you wander more than 40 m off it, and you arrive within 25 m of the end. It asks

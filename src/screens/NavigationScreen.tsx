@@ -25,7 +25,7 @@ import { buildPath, nextManeuver, pointAt, toLatLngs } from '../utils/geo'
 import { ARRIVE_M, gpsSupported, MAX_ACCURACY_M, OFF_ROUTE_M, projectOnRoute } from '../utils/gps'
 import { useMediaQuery } from '../utils/useMediaQuery'
 import { buzzArrive, buzzTurn, hapticsSupported, loadHapticsPref, saveHapticsPref } from '../utils/haptics'
-import { loadVoicePref, saveVoicePref, speak, speakClip, stopSpeaking, voiceSupported } from '../utils/voice'
+import { loadVoicePref, saveVoicePref, speak, speakClip, speakWhenFree, stopSpeaking, voiceSupported } from '../utils/voice'
 
 interface NavigationScreenProps {
   route: Route
@@ -34,11 +34,17 @@ interface NavigationScreenProps {
 }
 
 /** The whole simulated walk takes about this long, whatever the route length. */
-const SIM_SECONDS = 42
+const SIM_SECONDS = 110
 /** A turn is announced once, when the walker comes this close to it. */
 const ANNOUNCE_M = 150
 
 const turnText = (type: ManeuverType) => tr(`turn.${type}`)
+
+/** One of the on/off or action buttons under the walk controls. */
+const chip = (active: boolean) =>
+  `inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-3 text-xs font-semibold transition disabled:opacity-40 ${
+    active ? 'border-forest bg-forest text-ivory' : 'border-line text-forest hover:bg-mist'
+  }`
 
 export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -169,14 +175,16 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
 
   // --- voice guidance ----------------------------------------------------------------------
   // Lower-case only the instruction, not a street name inside it.
-  const sayCurrent = () => {
+  const sayCurrent = (waitIfBusy = false) => {
     const m = next.maneuver
     const text = m
       ? m.name
         ? tr('nav.onto', { turn: turnText(m.type).toLowerCase(), name: m.name })
         : turnText(m.type).toLowerCase()
       : bannerText
-    speak(tr('voice.say', { dist: formatDistance(next.distanceTo), text }))
+    const line = tr('voice.say', { dist: formatDistance(next.distanceTo), text })
+    if (waitIfBusy) speakWhenFree(line)
+    else speak(line)
   }
 
   useEffect(() => {
@@ -195,7 +203,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
     const m = next.maneuver
     if (!m || announced.current === m || next.distanceTo > ANNOUNCE_M) return
     announced.current = m // each turn is announced once
-    sayCurrent()
+    sayCurrent(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voiceOn, paused, done, next.maneuver, next.distanceTo])
 
@@ -352,7 +360,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-2 min-[380px]:flex-row min-[380px]:gap-3">
+          <div className="flex gap-2 min-[380px]:gap-3">
             <Button
               variant="secondary"
               className="whitespace-nowrap px-4"
@@ -374,8 +382,13 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3">
-          <p className="m-0 text-xs leading-relaxed text-muted">{gpsOn ? tr('gps.note') : tr('nav.sim')}</p>
+        <div className="grid grid-cols-2 gap-2">
+          {canSpeak && (
+            <button type="button" onClick={toggleVoice} aria-pressed={voiceOn} aria-label={tr('voice.label')} className={chip(voiceOn)}>
+              {voiceOn ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+              {voiceOn ? tr('voice.on') : tr('voice.off')}
+            </button>
+          )}
           {canBuzz && (
             <button
               type="button"
@@ -387,48 +400,26 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
               }}
               aria-pressed={buzzOn}
               aria-label={tr('haptics.label')}
-              title={tr('haptics.label')}
-              className={`grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-mist ${buzzOn ? 'text-forest' : 'text-muted'}`}
+              className={chip(buzzOn)}
             >
-              <Vibrate className={`size-4 ${buzzOn ? '' : 'opacity-50'}`} aria-hidden="true" />
-            </button>
-          )}
-          {canSpeak && (
-            <button
-              type="button"
-              onClick={toggleVoice}
-              aria-pressed={voiceOn}
-              aria-label={tr('voice.label')}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-forest transition hover:bg-mist"
-            >
-              {voiceOn ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
-              {voiceOn ? tr('voice.on') : tr('voice.off')}
+              <Vibrate className="size-4" aria-hidden="true" />
+              {tr('haptics.short')}
             </button>
           )}
           {canGps && (
-            <button
-              type="button"
-              onClick={toggleGps}
-              aria-pressed={gpsOn}
-              disabled={done}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-forest transition hover:bg-mist disabled:opacity-40"
-            >
+            <button type="button" onClick={toggleGps} aria-pressed={gpsOn} disabled={done} className={chip(gpsOn)}>
               <LocateFixed className="size-4" aria-hidden="true" />
               {gpsOn ? tr('gps.stop') : tr('gps.use')}
             </button>
           )}
           {!gpsOn && (
-          <button
-            type="button"
-            onClick={skipToArrival}
-            disabled={done}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-forest underline-offset-2 hover:bg-mist hover:underline disabled:opacity-40"
-          >
-            <FastForward className="size-4" aria-hidden="true" />
-            {tr('nav.skip')}
-          </button>
+            <button type="button" onClick={skipToArrival} disabled={done} className={chip(false)}>
+              <FastForward className="size-4" aria-hidden="true" />
+              {tr('nav.skip')}
+            </button>
           )}
         </div>
+        <p className="m-0 text-xs leading-relaxed text-muted">{gpsOn ? tr('gps.note') : tr('nav.sim')}</p>
       </div>
     </MapLayout>
   )

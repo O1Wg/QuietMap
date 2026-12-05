@@ -24,8 +24,10 @@ export function saveVoicePref(on: boolean): void {
 }
 
 let clip: HTMLAudioElement | null = null
+let pending: string | null = null
 
 export function stopSpeaking(): void {
+  pending = null
   if (clip) {
     clip.pause()
     clip = null
@@ -42,6 +44,33 @@ export function speak(text: string): void {
   utterance.lang = getLang() === 'ar' ? 'ar-SA' : 'en-US'
   utterance.rate = 0.95
   synth.speak(utterance)
+}
+
+/**
+ * Says `text` after the current line has finished, instead of cutting it off. If several lines arrive while one
+ * is still being spoken, only the newest is kept, so the guidance never falls behind the walker.
+ */
+export function speakWhenFree(text: string): void {
+  if (!voiceSupported() || !text) return
+  const synth = window.speechSynthesis
+  if (!synth.speaking) {
+    speak(text)
+    return
+  }
+  pending = text
+  const next = () => {
+    const line = pending
+    pending = null
+    if (line) speak(line)
+  }
+  // The utterance being spoken now fires 'end' when done; poll as a fallback for engines that skip it.
+  const timer = window.setInterval(() => {
+    if (pending !== text) return window.clearInterval(timer)
+    if (!synth.speaking) {
+      window.clearInterval(timer)
+      next()
+    }
+  }, 200)
 }
 
 /**
