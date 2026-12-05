@@ -427,17 +427,21 @@ desaturated slightly so the palette stays dominant and route lines stay readable
   El Teb Hospital (the search finds the same main-road walk at any comfort weight), so that pair shows one route.
 - **Turn instructions are derived from the street shapes.** Street names appear only where OpenStreetMap has a name in
   plain letters.
-- **Walking only**, at 4.5 km/h. Distances and times are estimates from the route geometry.
-- **Navigation is a simulation.** The walker moves along the polyline at a fixed accelerated speed; turn prompts come
-  from the route data. There is no GPS, rerouting or voice guidance.
+- **Walking only**, at 3.6, 4.5 or 5.4 km/h (Slow, Normal or Brisk). Distances and times are estimates from the route
+  geometry.
+- **Navigation is simulated by default.** The walker moves along the polyline at a fixed accelerated speed; turn
+  prompts come from the route data. **Use my location** follows your real GPS position instead, but there is no
+  rerouting: if you go more than 40 m off the route you are told, and progress waits until you are back on it. Spoken
+  guidance is optional and uses the browser's own voice.
 - **The README pictures show real data.** The streets and routes in the animated pictures are the app's own, for the
   trip Al Malaz Metro Station → Malaz Zoo. The animation is illustrative: the walkers and the search wave show the idea,
   not a recording of the app.
 - The tile server is OpenStreetMap's public one, which is fine for demos but not for production traffic. Swap
   `TILE_URL` in `src/components/MapView.tsx` for a hosted provider if you deploy this.
-- Ratings on the arrival screen are not stored.
+- **Saved trips and ratings stay on this device.** Up to six saved trips and the last fifty rated walks are kept in the
+  browser's storage, never uploaded. "Erase everything" removes them.
 - Left out on purpose (outside the MVP): accounts, backend, social features, chatbots, external AI, live crowd or noise
-  data, payments, Arabic/RTL support, saved destinations and detour preferences.
+  data and payments.
 
 ## Attribution
 
