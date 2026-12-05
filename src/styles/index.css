@@ -310,3 +310,32 @@ html[data-calm='on'] *::after {
 .skip-link:focus {
   top: 12px;
 }
+
+/* Printing the directions: the app is hidden and only the plain copy of the list is printed. */
+.qm-print-sheet {
+  display: none;
+}
+@media print {
+  #root {
+    display: none !important;
+  }
+  .qm-print-sheet {
+    display: block;
+    padding: 24px;
+    color: #000;
+    background: #fff;
+    font-family: system-ui, sans-serif;
+  }
+  .qm-print-sheet h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+  .qm-print-sheet p {
+    margin: 0 0 16px;
+    color: #444;
+  }
+  .qm-print-sheet li {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+}

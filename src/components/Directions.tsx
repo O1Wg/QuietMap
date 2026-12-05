@@ -1,9 +1,10 @@
-import { ChevronDown, Flag, MapPin } from 'lucide-react'
+import { ChevronDown, Flag, MapPin, Printer } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { PLACE_BY_ID } from '../data/places'
 import { tr } from '../i18n'
 import type { Route } from '../types'
 import { TURN_ICON } from '../utils/display'
-import { formatDistance } from '../utils/format'
+import { formatDistance, formatDuration } from '../utils/format'
 import { buildPath } from '../utils/geo'
 
 /** The selected route's turns as a plain list, so you can read it before you set off. */
@@ -17,7 +18,28 @@ export function Directions({ route }: { route: Route }) {
   })
   const lastLeg = path.total - (route.steps.length ? path.cum[route.steps[route.steps.length - 1].at] : 0)
 
+  const title = `${PLACE_BY_ID[route.from].name} ${tr('routes.to')} ${PLACE_BY_ID[route.to].name}`
+  const lines = [
+    tr('dir.start', { place: PLACE_BY_ID[route.from].name }),
+    ...rows.map((r) => `${tr('dir.walk', { dist: formatDistance(r.leg) })}: ${r.text}`),
+    `${tr('dir.walk', { dist: formatDistance(lastLeg) })}: ${tr('dir.arrive', { place: PLACE_BY_ID[route.to].name })}`,
+  ]
+
   return (
+    <>
+    {/* A plain copy of the directions, only visible when printing (see index.css). */}
+    {createPortal(
+      <div className="qm-print-sheet">
+        <h1>{title}</h1>
+        <p>{formatDuration(route.durationMin)} · {formatDistance(route.distanceM)}</p>
+        <ol>
+          {lines.map((l, i) => (
+            <li key={i}>{l}</li>
+          ))}
+        </ol>
+      </div>,
+      document.body,
+    )}
     <details className="group rounded-2xl bg-paper px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
       <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-semibold text-forest">
         {tr('dir.title', { n: route.steps.length })}
@@ -45,6 +67,15 @@ export function Directions({ route }: { route: Route }) {
           </span>
         </li>
       </ol>
+      <button
+        type="button"
+        onClick={() => window.print()}
+        className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-forest transition hover:bg-mist"
+      >
+        <Printer className="size-4" aria-hidden="true" />
+        {tr('dir.print')}
+      </button>
     </details>
+    </>
   )
 }
