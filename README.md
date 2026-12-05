@@ -7,8 +7,8 @@
 <p align="center"><b>QuietMap is a walking map that finds the route that feels right, not only the one that is fastest.</b></p>
 
 > **This is a demonstration.** Noise, crowd and greenery scores are **simulated**, and the "navigation" is a
-> **simulated walk** along the route you choose. It is not real GPS navigation and not a source of real-world
-> environmental data. It was built as a three-day UI/UX hackathon MVP.
+> **simulated walk** along the route you choose by default (you can switch to your real GPS position, see below). It is
+> not a certified navigation product and its scores are not real-world environmental data. It was built as a three-day UI/UX hackathon MVP.
 
 **Jump to:** [The problem](#the-problem) · [The solution](#the-solution) · [The brand](#the-brand) ·
 [How it works](#how-it-works-in-plain-words) · [App tour](#app-tour) · [Try it](#try-it) ·
@@ -203,8 +203,9 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-No backend, database, API keys or accounts are needed. The only network requests the running app makes are
-OpenStreetMap map tiles.
+No backend, database, API keys or accounts are needed. By default the only network requests the running app makes are
+OpenStreetMap map tiles. If you turn on **Live conditions** (off by default), it also asks open-meteo.com for the weather
+and air quality in Al Malaz; your position is not sent.
 
 ### Demo walkthrough (about 2 minutes)
 
@@ -219,6 +220,9 @@ OpenStreetMap map tiles.
    route. Where the map has no quieter way, fewer routes are shown and the screen says so.
 5. **Navigation** – a simulated walker follows the route (~40 s). Pause/resume, end the journey, or use
    **Skip to arrival**.
+   **Use my location** switches from the simulated walker to your real GPS position: progress follows where you actually
+   are on the route, you are told if you wander more than 40 m off it, and you arrive within 25 m of the end. It asks
+   for location permission each visit and your position never leaves the device. Needs HTTPS (or localhost).
 6. **Arrival** – duration, distance, mood match, and a five-leaf calm rating. *Return to map* starts again from where
    you arrived.
 

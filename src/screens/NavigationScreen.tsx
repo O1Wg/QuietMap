@@ -3,6 +3,8 @@ import {
   FastForward,
   Flag,
   FlaskConical,
+  LocateFixed,
+  Navigation,
   Pause,
   Play,
   Vibrate,
@@ -20,6 +22,7 @@ import type { ManeuverType, Route } from '../types'
 import { ROUTE_STYLE, TURN_ICON } from '../utils/display'
 import { formatClock, formatDistance, formatDuration } from '../utils/format'
 import { buildPath, nextManeuver, pointAt, toLatLngs } from '../utils/geo'
+import { ARRIVE_M, gpsSupported, MAX_ACCURACY_M, OFF_ROUTE_M, projectOnRoute } from '../utils/gps'
 import { useMediaQuery } from '../utils/useMediaQuery'
 import { buzzArrive, buzzTurn, hapticsSupported, loadHapticsPref, saveHapticsPref } from '../utils/haptics'
 import { loadVoicePref, saveVoicePref, speak, speakClip, stopSpeaking, voiceSupported } from '../utils/voice'
@@ -54,11 +57,17 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
   const [buzzOn, setBuzzOn] = useState(() => canBuzz && loadHapticsPref())
   const buzzed = useRef<unknown>(null)
   const distRef = useRef(0)
+  // Real GPS instead of the simulated walk. Never remembered between visits: it asks for permission each time.
+  const canGps = gpsSupported()
+  const [gpsOn, setGpsOn] = useState(false)
+  const [gpsStatus, setGpsStatus] = useState<'waiting' | 'ok' | 'denied' | 'unavailable'>('waiting')
+  const [realPos, setRealPos] = useState<[number, number] | null>(null)
+  const [offRoute, setOffRoute] = useState<number | null>(null)
   const startedAt = useRef(Date.now())
 
   // --- simulation loop --------------------------------------------------------------------
   useEffect(() => {
-    if (paused || done) return
+    if (paused || done || gpsOn) return
     const speed = path.total / SIM_SECONDS
     let raf = 0
     let last = performance.now()
@@ -76,7 +85,42 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [paused, done, path.total])
+  }, [paused, done, gpsOn, path.total])
+
+  // --- real GPS ----------------------------------------------------------------------------
+  useEffect(() => {
+    if (!gpsOn || done) return
+    setGpsStatus('waiting')
+    const id = navigator.geolocation.watchPosition(
+      (p) => {
+        if (p.coords.accuracy > MAX_ACCURACY_M) return // too vague to trust
+        const { latitude: lat, longitude: lng } = p.coords
+        setRealPos([lat, lng])
+        setGpsStatus('ok')
+        const { along, off } = projectOnRoute(route, path, lat, lng)
+        setOffRoute(off > OFF_ROUTE_M ? off : null)
+        if (off > OFF_ROUTE_M) return // keep the last good progress until you are back on the route
+        distRef.current = along
+        setTravelled(along)
+        if (path.total - along <= ARRIVE_M) setDone(true)
+      },
+      (err) => setGpsStatus(err.code === err.PERMISSION_DENIED ? 'denied' : 'unavailable'),
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 },
+    )
+    return () => navigator.geolocation.clearWatch(id)
+  }, [gpsOn, done, route, path])
+
+  const toggleGps = () => {
+    if (gpsOn) {
+      setGpsOn(false)
+      setRealPos(null)
+      setOffRoute(null)
+      distRef.current = travelled // carry on from here in the demo
+    } else {
+      setPaused(false)
+      setGpsOn(true)
+    }
+  }
 
   // after reaching the end, linger a moment so the arrival banner is seen
   useEffect(() => {
@@ -92,12 +136,13 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
   }
 
   // --- derived values --------------------------------------------------------------------
-  const { pos, index } = pointAt(route, path, travelled)
+  const { pos: routePos, index } = pointAt(route, path, travelled)
+  const pos = gpsOn && realPos ? realPos : routePos
   const trail = useMemo(() => {
     const pts = toLatLngs(route.coords.slice(0, index + 1))
-    pts.push(pos)
+    pts.push(routePos)
     return pts
-  }, [route.coords, index, pos])
+  }, [route.coords, index, routePos])
 
   const next = nextManeuver(route, path, travelled)
   const following = useMemo(() => {
@@ -223,8 +268,8 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
             )}
           </div>
           <p className="pointer-events-auto m-0 inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-forest shadow-soft">
-            <FlaskConical className="size-3.5" aria-hidden="true" />
-            {tr('nav.demo')}
+            {gpsOn ? <Navigation className="size-3.5" aria-hidden="true" /> : <FlaskConical className="size-3.5" aria-hidden="true" />}
+            {gpsOn ? tr('gps.live') : tr('nav.demo')}
           </p>
         </>
       }
@@ -248,6 +293,22 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
         <span className="sr-only" aria-live="polite">
           {bannerText}
         </span>
+        {gpsOn && !done && (
+          <p
+            role="status"
+            className={`m-0 rounded-2xl px-4 py-3 text-sm font-semibold ${offRoute != null || gpsStatus === 'denied' || gpsStatus === 'unavailable' ? 'bg-sand text-forest' : 'bg-mist text-forest'}`}
+          >
+            {gpsStatus === 'denied'
+              ? tr('gps.denied')
+              : gpsStatus === 'unavailable'
+                ? tr('gps.unavailable')
+                : offRoute != null
+                  ? tr('gps.off', { dist: formatDistance(offRoute) })
+                  : gpsStatus === 'waiting'
+                    ? tr('gps.waiting')
+                    : tr('gps.following')}
+          </p>
+        )}
 
         <div>
           <div className="flex items-baseline justify-between text-xs font-semibold text-muted">
@@ -295,7 +356,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
             <Button
               variant="secondary"
               className="whitespace-nowrap px-4"
-              disabled={done}
+              disabled={done || gpsOn}
               onClick={() => setPaused((p) => !p)}
               aria-pressed={paused}
               icon={paused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
@@ -314,9 +375,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
         )}
 
         <div className="flex items-center justify-between gap-3">
-          <p className="m-0 text-xs leading-relaxed text-muted">
-            {tr('nav.sim')}
-          </p>
+          <p className="m-0 text-xs leading-relaxed text-muted">{gpsOn ? tr('gps.note') : tr('nav.sim')}</p>
           {canBuzz && (
             <button
               type="button"
@@ -346,6 +405,19 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
               {voiceOn ? tr('voice.on') : tr('voice.off')}
             </button>
           )}
+          {canGps && (
+            <button
+              type="button"
+              onClick={toggleGps}
+              aria-pressed={gpsOn}
+              disabled={done}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-forest transition hover:bg-mist disabled:opacity-40"
+            >
+              <LocateFixed className="size-4" aria-hidden="true" />
+              {gpsOn ? tr('gps.stop') : tr('gps.use')}
+            </button>
+          )}
+          {!gpsOn && (
           <button
             type="button"
             onClick={skipToArrival}
@@ -355,6 +427,7 @@ export function NavigationScreen({ route, onEnd, onArrive }: NavigationScreenPro
             <FastForward className="size-4" aria-hidden="true" />
             {tr('nav.skip')}
           </button>
+          )}
         </div>
       </div>
     </MapLayout>
