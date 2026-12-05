@@ -69,6 +69,21 @@ export default function App() {
     window.history.replaceState(null, '', tripUrl(trip))
   }, [current, originId, destinationId, activeMood])
 
+  // Escape steps back on the planning screens (never during a walk, where ending it needs a confirmation).
+  useEffect(() => {
+    const back: Partial<Record<Screen, Screen>> = { intro: 'welcome', mood: 'intro', explore: 'mood', routes: 'explore' }
+    const target = back[current]
+    if (!target) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      const el = e.target as HTMLElement | null
+      if (el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return
+      go(target)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [current, go])
+
   const renderScreen = (): ReactNode => {
   switch (current) {
     case 'welcome':

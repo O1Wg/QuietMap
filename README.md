@@ -2,6 +2,8 @@
   <img src="docs/brand/hero.svg" alt="QuietMap: find your own pace. The QuietMap logo, a pin holding a leaf, beside a calm green hillside with a dotted walking path, and four moods: Peaceful, Solitude, Scenic and Efficient." width="100%">
 </p>
 
+<p align="center"><a href="https://github.com/O1Wg/QuietMap/actions/workflows/ci.yml"><img src="https://github.com/O1Wg/QuietMap/actions/workflows/ci.yml/badge.svg" alt="CI status"></a></p>
+
 <p align="center"><b>QuietMap is a walking map that finds the route that feels right, not only the one that is fastest.</b></p>
 
 > **This is a demonstration.** Noise, crowd and greenery scores are **simulated**, and the "navigation" is a
@@ -246,6 +248,8 @@ Everything above is the short version. The rest of this page is the detail.
 npm run build      # type-check + production build into dist/
 npm run preview    # serve the production build
 npm run typecheck  # TypeScript only
+npm test           # unit tests (vitest)
+npm run check      # typecheck + tests + build, the same as CI
 ```
 
 To refresh the screenshots in this README after changing the UI (the dev server must be running; needs Node 22+,

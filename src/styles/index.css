@@ -339,3 +339,17 @@ html[data-calm='on'] *::after {
     font-size: 15px;
   }
 }
+
+/* Higher contrast for people who ask their system for it: stronger text and borders. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-muted: #2f3d34;
+    --color-line: #7b8a7e;
+    --color-sage-ink: #2f5a3b;
+  }
+  :root[data-theme='dark'] {
+    --color-muted: #d9e3dc;
+    --color-line: #8aa192;
+    --color-sage-ink: #b6d9bd;
+  }
+}

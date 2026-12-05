@@ -1,4 +1,5 @@
-import { ChevronDown, Flag, MapPin, Printer } from 'lucide-react'
+import { Check, ChevronDown, Copy, Flag, MapPin, Printer } from 'lucide-react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PLACE_BY_ID } from '../data/places'
 import { tr } from '../i18n'
@@ -18,6 +19,7 @@ export function Directions({ route }: { route: Route }) {
   })
   const lastLeg = path.total - (route.steps.length ? path.cum[route.steps[route.steps.length - 1].at] : 0)
 
+  const [copied, setCopied] = useState(false)
   const title = `${PLACE_BY_ID[route.from].name} ${tr('routes.to')} ${PLACE_BY_ID[route.to].name}`
   const lines = [
     tr('dir.start', { place: PLACE_BY_ID[route.from].name }),
@@ -67,14 +69,32 @@ export function Directions({ route }: { route: Route }) {
           </span>
         </li>
       </ol>
-      <button
-        type="button"
-        onClick={() => window.print()}
-        className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-forest transition hover:bg-mist"
-      >
-        <Printer className="size-4" aria-hidden="true" />
-        {tr('dir.print')}
-      </button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText([title, ...lines.map((l, i) => `${i + 1}. ${l}`)].join('\n'))
+              setCopied(true)
+              window.setTimeout(() => setCopied(false), 2000)
+            } catch {
+              /* clipboard blocked: printing still works */
+            }
+          }}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-forest transition hover:bg-mist"
+        >
+          {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+          <span aria-live="polite">{copied ? tr('dir.copied') : tr('dir.copy')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-forest transition hover:bg-mist"
+        >
+          <Printer className="size-4" aria-hidden="true" />
+          {tr('dir.print')}
+        </button>
+      </div>
     </details>
     </>
   )
