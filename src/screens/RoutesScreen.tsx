@@ -144,6 +144,7 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
             <h1 className="m-0 mt-1 font-serif text-[1.35rem] font-semibold leading-tight">
               {origin.name} <span className="text-muted">{tr('routes.to')}</span> {destination.name}
             </h1>
+            <span className="sr-only" aria-live="polite">{tr('routes.count', { n: routes.length })}</span>
           </div>
           <button
             type="button"
