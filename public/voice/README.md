@@ -14,4 +14,6 @@ Files are `public/voice/<lang>/arrived-<place id>.mp3`, where `<lang>` is `en` o
 | `hospital` | Alam El Teb Hospital   | وصلت إلى مستشفى عالم الطب           |
 
 English text is "You've arrived at <place name>", using the names in `src/i18n/messages.ts`.
-The recordings are not part of this repository's code: check the voice provider's licence before shipping them.
+The ten clips in these folders (five places, English and Arabic) are the project author's own voice. Each is mono MP3,
+trimmed of silence and normalised to about -16 LUFS. Any other clip you add must be yours to ship; if it comes from a
+voice service, check that service's licence first.
