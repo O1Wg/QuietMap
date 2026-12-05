@@ -86,8 +86,14 @@ export function RoutesScreen({ mood, originId, destinationId, onMood, onBack, on
   const shareTrip = async () => {
     const link = tripUrl({ from: originId, to: destinationId, mood })
     try {
+      // On phones this opens the system share sheet (messages, WhatsApp, ...); elsewhere the link is copied.
+      if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
+        await navigator.share({ title: 'QuietMap', text: `${origin.name} ${tr('routes.to')} ${destination.name}`, url: link })
+        return
+      }
       await navigator.clipboard.writeText(link)
-    } catch {
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return // the share sheet was closed: nothing to do
       window.prompt(tr('routes.copyPrompt'), link) // clipboard blocked: let them copy by hand
     }
     setCopied(true)
