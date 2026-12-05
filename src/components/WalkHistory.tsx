@@ -1,4 +1,4 @@
-import { Leaf } from 'lucide-react'
+import { Leaf, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { PLACE_BY_ID } from '../data/places'
 import { tr } from '../i18n'
@@ -6,9 +6,10 @@ import type { RouteKind } from '../types'
 import { ROUTE_STYLE } from '../utils/display'
 import { formatDate } from '../utils/format'
 import { bestKind, clearWalks, loadWalks, type RatedWalk } from '../utils/history'
+import type { SavedTrip } from '../utils/saved'
 
 /** Your recent rated walks and what they say about you. Everything here comes from this device only. */
-export function WalkHistory() {
+export function WalkHistory({ onOpen }: { onOpen: (trip: SavedTrip) => void }) {
   const [walks, setWalks] = useState<RatedWalk[]>(() => loadWalks().filter((w) => PLACE_BY_ID[w.from] && PLACE_BY_ID[w.to]))
   if (!walks.length) return null
 
@@ -30,6 +31,15 @@ export function WalkHistory() {
                 {styleOf(w.routeKind)?.label ?? w.routeKind} · {formatDate(w.at)}
               </span>
             </span>
+            <button
+              type="button"
+              onClick={() => onOpen({ from: w.from, to: w.to, mood: w.mood })}
+              aria-label={tr('history.again', { trip: `${PLACE_BY_ID[w.from].name} ${tr('routes.to')} ${PLACE_BY_ID[w.to].name}` })}
+              title={tr('history.again', { trip: `${PLACE_BY_ID[w.from].name} ${tr('routes.to')} ${PLACE_BY_ID[w.to].name}` })}
+              className="grid size-9 shrink-0 place-items-center rounded-full text-forest transition hover:bg-mist"
+            >
+              <RotateCcw className="size-4" aria-hidden="true" />
+            </button>
             <span className="flex shrink-0 items-center gap-1 font-serif font-semibold text-forest" aria-label={tr('history.rated', { n: w.rating })}>
               <Leaf className="size-4 fill-sage" aria-hidden="true" />
               {w.rating}

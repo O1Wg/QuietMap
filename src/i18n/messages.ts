@@ -234,6 +234,7 @@ export const en = {
   'history.rated': 'Rated {n} of 5 leaves',
   'history.insight': 'You rate "{kind}" routes highest: {avg} of 5 leaves on average.',
   'history.clear': 'Clear history from this device',
+  'history.again': 'Walk again: {trip}',
   'arrival.return': 'Return to map',
   'arrival.demo': 'Demo: this journey and its scores were simulated. Your rating is kept only on this device and never sent anywhere.',
 
@@ -486,6 +487,7 @@ export const ar: Record<MessageKey, string> = {
   'history.rated': 'التقييم {n} من 5 أوراق',
   'history.insight': 'أعلى تقييم لديك لمسار «{kind}»، بمتوسط {avg} من 5 أوراق.',
   'history.clear': 'مسح السجل من هذا الجهاز',
+  'history.again': 'امشِ مجددًا: {trip}',
   'arrival.return': 'العودة إلى الخريطة',
   'arrival.demo': 'تجريبي: هذه الرحلة ودرجاتها محاكاة. يُحفظ تقييمك على هذا الجهاز فقط ولا يُرسل إلى أي مكان.',
 

@@ -7,6 +7,7 @@ import { MapView } from '../components/MapView'
 import { MoodSwitcher } from '../components/MoodSwitcher'
 import { UnitsToggle } from '../components/UnitsToggle'
 import { EraseData } from '../components/EraseData'
+import type { SavedTrip } from '../utils/saved'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { CalmToggle } from '../components/CalmToggle'
 import { PaceToggle } from '../components/PaceToggle'
@@ -54,6 +55,12 @@ export function ExploreScreen({
   const onPlaceClick = (id: string) => {
     if (active === 'origin') setOrigin(id)
     else if (id !== originId) setDestination(id)
+  }
+  const openTrip = (t: SavedTrip) => {
+    onMood(t.mood)
+    onOrigin(t.from)
+    onDestination(t.to)
+    onFind()
   }
   const swap = () => {
     onOrigin(destinationId)
@@ -139,15 +146,8 @@ export function ExploreScreen({
         <CalmToggle />
         <ThemeToggle />
         <EraseData />
-        <SavedTrips
-          onOpen={(t) => {
-            onMood(t.mood)
-            onOrigin(t.from)
-            onDestination(t.to)
-            onFind()
-          }}
-        />
-        <WalkHistory />
+        <SavedTrips onOpen={openTrip} />
+        <WalkHistory onOpen={openTrip} />
         <DemoNote />
       </div>
     </MapLayout>
