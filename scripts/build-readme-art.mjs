@@ -65,6 +65,15 @@ function windowKF(name, a, b) {
 const css = (...parts) => parts.join('\n')
 
 /* ---------- real data: streets and routes from the app ---------- */
+// The app modules expect a browser (the i18n module sets the page language on import). Give them a minimal,
+// English one so the pictures are labelled the same way every time.
+const memory = new Map()
+globalThis.window ??= {
+  location: { search: '?lang=en', href: 'http://localhost/' },
+  localStorage: { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, String(v)), removeItem: (k) => memory.delete(k) },
+}
+globalThis.document ??= { documentElement: {}, title: '' }
+
 const server = await createServer({ root: ROOT, configFile: false, logLevel: 'silent', server: { middlewareMode: true }, appType: 'custom' })
 const { GRAPH, nearestNode } = await server.ssrLoadModule('/src/routing/graph.ts')
 const { planRoutes } = await server.ssrLoadModule('/src/routing/planner.ts')
@@ -196,7 +205,7 @@ const TRIP = [...fastest.coords, ...peaceful.coords]
 const A = PLACE_BY_ID.metro, B = PLACE_BY_ID.zoo
 
 function problemSolution() {
-  const W = 1000, H = 650
+  const W = 1000, H = 680
   const mw = 426, mh = 318 // map area per panel
   const proj = projector(TRIP, mw, mh)
   const streets = streetsSvg(proj, mw, mh, noiseColor)
@@ -237,7 +246,7 @@ function problemSolution() {
     const col = isFast ? C.fast : C.calm
     const secs = (route.durationMin / 4).toFixed(1)
     return `<g transform="translate(${x} 122)">
-  <rect width="450" height="444" rx="20" fill="${C.paper}" stroke="${C.line}"/>
+  <rect width="450" height="476" rx="20" fill="${C.paper}" stroke="${C.line}"/>
   <g transform="translate(18 16)"><rect width="${isFast ? 118 : 190}" height="30" rx="15" fill="${col}"/><text x="${isFast ? 59 : 95}" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${isFast ? 'Fastest wins' : 'Your mood decides'}</text></g>
   <g transform="translate(12 58)">
     <rect width="${mw}" height="${mh}" rx="12" fill="${C.ivory}"/>
@@ -253,7 +262,7 @@ function problemSolution() {
     <text class="halo" x="${start[0] + 11}" y="${start[1] + 17}" font-size="12" font-weight="700" fill="${C.forest}">Metro</text>
     <text class="halo" x="${end[0] + 14}" y="${end[1] - 4}" font-size="12" font-weight="700" fill="${C.forest}">Malaz Zoo</text>
   </g>
-  <g transform="translate(22 ${58 + mh + 36})">
+  <g transform="translate(22 ${58 + mh + 44})">
     <text font-family="${SERIF}" font-size="34" font-weight="600" fill="${C.forest}">${route.durationMin} min</text>
     <text x="128" y="-1" font-size="15" fill="${C.muted}">${(route.distanceM / 1000).toFixed(1)} km walk</text>
     <text y="30" font-size="15" fill="${C.forest}"><tspan font-weight="700" fill="${isFast ? C.loud : C.calm}">${route.mainRoadPct}%</tspan> of it along main roads${isFast ? ': loud, busy crossings' : ': side streets and park edges'}</text>
@@ -274,7 +283,7 @@ function problemSolution() {
 <text x="40" y="62" font-family="${SERIF}" font-size="34" font-weight="600" fill="${C.forest}">Same trip. Two ways to walk it.</text>
 <text x="40" y="92" font-size="15" fill="${C.muted}">Al Malaz Metro Station to Malaz Zoo, on the real streets of Al Malaz, Riyadh. Redder streets are louder (simulated).</text>
 ${panel(40, 'fast')}${panel(510, 'calm')}
-<g transform="translate(500 600)"><rect x="-300" y="-2" width="600" height="38" rx="19" fill="${C.forest}"/><text y="23" text-anchor="middle" font-size="15" font-weight="600" fill="${C.ivory}">${diff} minutes longer, and the share on main roads falls from ${fastest.mainRoadPct}% to ${peaceful.mainRoadPct}%</text></g>`
+<g transform="translate(500 620)"><rect x="-300" y="-2" width="600" height="38" rx="19" fill="${C.forest}"/><text y="23" text-anchor="middle" font-size="15" font-weight="600" fill="${C.ivory}">${diff} minutes longer, and the share on main roads falls from ${fastest.mainRoadPct}% to ${peaceful.mainRoadPct}%</text></g>`
   save('problem-solution.svg', wrap(W, H, 'The same trip, two ways to walk it', `Two maps of the same walk from Al Malaz Metro Station to Malaz Zoo. On the left the fastest route takes ${fastest.durationMin} minutes with ${fastest.mainRoadPct}% along main roads, with noise rings and crowds. On the right the peaceful route takes ${peaceful.durationMin} minutes with ${peaceful.mainRoadPct}% along main roads, through quieter streets with leaves. A walker moves along each route.`, style, body))
 }
 

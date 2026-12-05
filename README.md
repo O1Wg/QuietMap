@@ -6,6 +6,8 @@
 
 <p align="center"><b>QuietMap is a walking map that finds the route that feels right, not only the one that is fastest.</b></p>
 
+<p align="center"><a href="https://o1wg.github.io/QuietMap/"><b>Try the live demo →</b></a> · works on a phone, in English or Arabic, no sign-up</p>
+
 > **This is a demonstration.** Noise, crowd and greenery scores are **simulated**, and the "navigation" is a
 > **simulated walk** along the route you choose by default (you can switch to your real GPS position, see below). It is
 > not a certified navigation product and its scores are not real-world environmental data. It was built as a three-day UI/UX hackathon MVP.
@@ -57,6 +59,8 @@ reason. On the trip above, the Peaceful mood adds 4 minutes and cuts the share o
 - **Arabic and English.** Full right-to-left Arabic, switchable at any time.
 - **Share, save and review.** Share a trip as a link, save trips as shortcuts, rate walks and see which kind of
   route you like best. All of it stays on your device.
+- **Take it with you.** Save your trips, ratings and settings to a file and load them on another device. No account,
+  nothing uploaded.
 - **Read the route first.** A step-by-step list of turns shows before you set off.
 - **Voice and calm.** Optional spoken guidance (a recording per arrival line when you add one, otherwise the
   browser's voice), and a Calm motion switch that turns off animation.
@@ -196,7 +200,9 @@ flowchart LR
 
 ## Try it
 
-Requires Node.js 20+.
+The quickest way is the **[live demo](https://o1wg.github.io/QuietMap/)**. It runs entirely in your browser.
+
+To run it yourself you need Node.js 22+.
 
 ```bash
 npm install
@@ -269,6 +275,13 @@ the graph or the routing):
 ```bash
 node scripts/build-readme-art.mjs
 ```
+
+### Deploying
+
+Every push to `main` builds the app and publishes it to GitHub Pages at <https://o1wg.github.io/QuietMap/>
+(`.github/workflows/deploy.yml`). The build uses `--base=/QuietMap/` because Pages serves the project under that path.
+To deploy a fork, turn on **Settings → Pages → Source: GitHub Actions** once, and change the base to your repository's
+name. Any static host works too: run `npm run build` and upload `dist/`.
 
 ### How the mood model works
 
@@ -436,8 +449,8 @@ desaturated slightly so the palette stays dominant and route lines stay readable
 - **The README pictures show real data.** The streets and routes in the animated pictures are the app's own, for the
   trip Al Malaz Metro Station → Malaz Zoo. The animation is illustrative: the walkers and the search wave show the idea,
   not a recording of the app.
-- The tile server is OpenStreetMap's public one, which is fine for demos but not for production traffic. Swap
-  `TILE_URL` in `src/components/MapView.tsx` for a hosted provider if you deploy this.
+- The tile server is OpenStreetMap's public one, which is fine for a demo (the live site uses it) but not for real
+  traffic. Swap `TILE_URL` in `src/components/MapView.tsx` for a hosted provider before sending many people to it.
 - **Saved trips and ratings stay on this device.** Up to six saved trips and the last fifty rated walks are kept in the
   browser's storage, never uploaded. "Erase everything" removes them.
 - Left out on purpose (outside the MVP): accounts, backend, social features, chatbots, external AI, live crowd or noise
