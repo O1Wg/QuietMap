@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react'
 import type { Mood, Route, ScoredRoute } from '../types'
 import { explainRoute, reasonFor, ROUTE_STYLE, tradeOff } from '../utils/display'
-import { formatDistance, formatDuration } from '../utils/format'
+import { formatClock, formatDistance, formatDuration } from '../utils/format'
 import { tr } from '../i18n'
 import { bandLabel } from '../utils/scoring'
 
@@ -90,6 +90,7 @@ export function RouteCard({ item, fastest, mood, selected, hidden, onSelect }: R
             </span>
             <span className="font-normal text-muted">{formatDistance(route.distanceM)}</span>
           </p>
+          <p className="m-0 text-xs text-muted">{tr('card.arriveBy', { time: formatClock(new Date(Date.now() + route.durationMin * 60_000)) })}</p>
         </div>
         <ScoreRing score={score} color={style.color} label={tr('card.matchLabel', { n: score })} />
       </div>
