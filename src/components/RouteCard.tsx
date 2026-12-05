@@ -20,7 +20,7 @@ function ScoreRing({ score, color, label }: { score: number; color: string; labe
   return (
     <div className="flex flex-col items-center" role="img" aria-label={label}>
       <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
-        <circle cx="27" cy="27" r={r} fill="none" stroke="#DDE5D8" strokeWidth="5" />
+        <circle cx="27" cy="27" r={r} fill="none" stroke="var(--color-mist)" strokeWidth="5" />
         <circle
           cx="27"
           cy="27"
@@ -33,7 +33,7 @@ function ScoreRing({ score, color, label }: { score: number; color: string; labe
           transform="rotate(-90 27 27)"
           style={{ transition: 'stroke-dasharray 0.5s ease' }}
         />
-        <text x="27" y="32" textAnchor="middle" fontSize="15" fontWeight="700" fill="#243D31" fontFamily="Inter Variable, Inter, sans-serif">
+        <text x="27" y="32" textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--color-forest)" fontFamily="Inter Variable, Inter, sans-serif">
           {score}
         </text>
       </svg>

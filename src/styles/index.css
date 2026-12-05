@@ -84,6 +84,31 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Dark appearance: the same tokens with the roles inverted. "forest" is the strong ink colour (text, buttons),
+   "ivory" the page. Buttons use bg-forest with text-ivory, so inverting both keeps them readable. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-forest: #dde5d8;
+  --color-forest-soft: #c3d2bf;
+  --color-ivory: #15211b;
+  --color-paper: #1d2b23;
+  --color-mist: #2a3b31;
+  --color-line: #34493c;
+  --color-muted: #a8b8ad;
+  --color-sage-ink: #9cc2a3;
+  --color-sand-ink: #d3b88f;
+  --color-quiet-ink: #a9b9d4;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-sheet: 0 -8px 32px -8px rgb(0 0 0 / 0.6);
+}
+/* Map tiles are light images: darken them so the map matches. */
+:root[data-theme='dark'] .leaflet-container {
+  background: #1a2620;
+}
+:root[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.7);
+}
+
 /* Respect reduced motion: the system setting, or the in-app Calm motion switch (data-calm). */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-calm='off']) *,
@@ -110,7 +135,7 @@ button {
 }
 .leaflet-control-attribution {
   font-size: 10px;
-  background: rgb(245 243 233 / 0.88) !important;
+  background: color-mix(in srgb, var(--color-ivory) 88%, transparent) !important;
   color: var(--color-muted);
   border-radius: 8px 0 0 0;
 }
@@ -164,7 +189,7 @@ button {
 }
 
 .qm-label {
-  background: rgb(251 250 244 / 0.94);
+  background: color-mix(in srgb, var(--color-paper) 94%, transparent);
   border: 1px solid var(--color-line);
   border-radius: 999px;
   padding: 2px 9px;
