@@ -246,6 +246,8 @@ Everything above is the short version. The rest of this page is the detail.
 npm run build      # type-check + production build into dist/
 npm run preview    # serve the production build
 npm run typecheck  # TypeScript only
+npm test           # unit tests (vitest)
+npm run check      # typecheck + tests + build, the same as CI
 ```
 
 To refresh the screenshots in this README after changing the UI (the dev server must be running; needs Node 22+,
