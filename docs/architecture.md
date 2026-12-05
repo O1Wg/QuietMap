@@ -34,7 +34,7 @@ follows it.
 
 ## Stored on the device
 
-Nothing leaves the browser except map tiles. Keys (all `quietmap.<name>.v1`):
+Nothing leaves the browser except map tiles, and weather from Open-Meteo if you opt in to Live conditions (`src/utils/weather.ts`). Keys (all `quietmap.<name>.v1`):
 
 | Key | What |
 |---|---|
@@ -43,4 +43,4 @@ Nothing leaves the browser except map tiles. Keys (all `quietmap.<name>.v1`):
 | `custom-mood` | the Custom mood's four sliders |
 | `mood` | the last mood you picked |
 | `lang`, `theme`, `calm`, `units`, `pace` | preferences |
-| `voice`, `haptics` | spoken and vibration cues, off by default |
+| `voice`, `haptics`, `live` | spoken cues, vibration cues and live weather, all off by default |

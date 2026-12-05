@@ -203,8 +203,9 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-No backend, database, API keys or accounts are needed. The only network requests the running app makes are
-OpenStreetMap map tiles.
+No backend, database, API keys or accounts are needed. By default the only network requests the running app makes are
+OpenStreetMap map tiles. If you turn on **Live conditions** (off by default), it also asks open-meteo.com for the weather
+and air quality in Al Malaz; your position is not sent.
 
 ### Demo walkthrough (about 2 minutes)
 
