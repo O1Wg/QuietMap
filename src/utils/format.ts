@@ -1,6 +1,15 @@
 import { getLang, tr } from '../i18n'
+import { getUnits } from './units'
+
+const FT_PER_M = 3.28084
+const FT_PER_MI = 5280
 
 export function formatDistance(m: number): string {
+  if (getUnits() === 'imperial') {
+    const ft = m * FT_PER_M
+    if (ft < 1000) return tr('unit.ft', { n: Math.max(0, Math.round(ft / 10) * 10) })
+    return tr('unit.mi', { n: (ft / FT_PER_MI).toFixed(1) })
+  }
   if (m < 1000) return tr('unit.m', { n: Math.max(0, Math.round(m / 10) * 10) })
   return tr('unit.km', { n: (m / 1000).toFixed(1) })
 }

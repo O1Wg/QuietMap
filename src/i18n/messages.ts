@@ -233,6 +233,11 @@ export const en = {
 
   'unit.m': '{n} m',
   'unit.km': '{n} km',
+  'unit.ft': '{n} ft',
+  'unit.mi': '{n} mi',
+  'units.label': 'Units',
+  'units.metric': 'km',
+  'units.imperial': 'miles',
   'unit.min': '{n} min',
   'unit.hMin': '{h} h {m} min',
   'unit.h': '{h} h',
@@ -470,6 +475,11 @@ export const ar: Record<MessageKey, string> = {
 
   'unit.m': '{n} م',
   'unit.km': '{n} كم',
+  'unit.ft': '{n} قدم',
+  'unit.mi': '{n} ميل',
+  'units.label': 'الوحدات',
+  'units.metric': 'كم',
+  'units.imperial': 'أميال',
   'unit.min': '{n|min}',
   'unit.hMin': '{h} س {m} د',
   'unit.h': '{h} س',
