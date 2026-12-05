@@ -206,6 +206,7 @@ export const en = {
   'voice.on': 'Voice on',
   'voice.off': 'Voice off',
   'voice.say': 'In {dist}, {text}',
+  'haptics.label': 'Vibrate at turns',
 
   'arrival.at': 'You arrived at {place}',
   'arrival.title1': "You've arrived.",
@@ -453,6 +454,7 @@ export const ar: Record<MessageKey, string> = {
   'voice.on': 'الصوت يعمل',
   'voice.off': 'الصوت متوقف',
   'voice.say': 'بعد {dist}، {text}',
+  'haptics.label': 'اهتزاز عند المنعطفات',
 
   'arrival.at': 'وصلت إلى {place}',
   'arrival.title1': 'لقد وصلت.',
